@@ -221,6 +221,9 @@ def _evaluate_plan_code(
     code_context: AgentContext,
     stats: dict,
 ) -> tuple[str, EvaluationResult]:
+    if task.allows_full_source:
+        candidate_code = code_agent.run(task, selected_node, proposal, code_context)
+        return candidate_code, evaluator.evaluate(task, candidate_code, config)
     if not _has_valid_anchor_edits(selected_node.code, proposal.anchor_edits):
         stats["invalid_proposals"] += 1
         return selected_node.code, _invalid_anchor_evaluation(selected_node.code, proposal)
@@ -244,6 +247,8 @@ def _evaluate_debug(
 ) -> tuple[PlanProposal, str, EvaluationResult]:
     candidate_code = debug_agent.run(task, selected_node, debug_context)
     proposal = _build_debug_proposal(selected_node)
+    if task.allows_full_source:
+        return proposal, candidate_code, evaluator.evaluate(task, candidate_code, config)
     try:
         normalized_code = normalize_anchor_scaffold(selected_node.code, candidate_code)
     except AnchorScaffoldError as exc:

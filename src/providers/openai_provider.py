@@ -144,7 +144,7 @@ class OpenAICompatibleProvider(AgentProvider):
 
     def propose_plan(self, task: TaskSpec, node: SearchNode, context: AgentContext) -> PlanProposal:
         anchors = extract_anchor_names(node.code)
-        if not anchors:
+        if not anchors and not task.allows_full_source:
             raise ValueError("No grounded instruction anchors found in source code.")
         prompt = (
             "You are the planning agent in a STARK-style workflow. Return JSON only.\n"
@@ -154,11 +154,25 @@ class OpenAICompatibleProvider(AgentProvider):
             '{"strategy_name":"...","strategy_summary":"...","expected_gain":"...","risk_notes":"...","anchor_edits":[{"anchor_name":"...","instruction":"...","operation":"replace"}]}\n'
             "Use only anchor names from the provided anchors. operation must be replace or append. "
             "Each instruction must be concrete enough for the coding agent to implement without changing unrelated scaffold."
-        ) + _task_prompt_suffix(task, role="plan")
+        )
+        if task.allows_full_source:
+            prompt = (
+                "You are the planning agent in a STARK-style workflow. Return JSON only.\n"
+                "Choose an optimization strategy for the complete candidate module. "
+                "All candidate code may be rewritten together: Python wrapper, initialization, "
+                "binding, extension declarations, host launch and device kernels. "
+                "There are no frozen regions or required anchor markers.\n"
+                'Required JSON schema: {"strategy_name":"...","strategy_summary":"...",'
+                '"expected_gain":"...","risk_notes":"..."}\n'
+                "Describe the implementation plan in strategy_summary."
+            )
+        prompt += _task_prompt_suffix(task, role="plan")
         user = {
             "task_name": task.name,
             "task_description": task.description,
             "task_metadata": _task_metadata(task),
+            **({"failure_logs": _kb_musa_failure_logs(node)}
+               if task.benchmark_family == "kb_musa" else {}),
             "available_anchors": anchors,
             "current_node": _snapshot_to_dict(context.current),
             "root_node": _snapshot_to_dict(context.root),
@@ -167,6 +181,8 @@ class OpenAICompatibleProvider(AgentProvider):
             "task_experience_memory": _long_term_to_payload(context),
             "current_code": node.code,
         }
+        if task.allows_full_source:
+            user.pop("available_anchors", None)
         if context.workflow_guidance:
             prompt += (
                 "\nFollow the supplied KDA-style evidence workflow. Select exactly one primary "
@@ -207,12 +223,16 @@ class OpenAICompatibleProvider(AgentProvider):
                 "Preserve correctness constraints."
             )
             user["hardware_feedback"] = context.performance_feedback
+        if task.allows_full_source:
+            user = _without_anchor_metadata(user)
         data = self._chat_json_object(
             system_prompt=prompt,
             user_payload=user,
             temperature=self.config.plan_temperature,
             reasoning_effort=self.config.plan_reasoning_effort,
-            required_keys=("strategy_name", "strategy_summary", "expected_gain", "anchor_edits"),
+            required_keys=("strategy_name", "strategy_summary", "expected_gain")
+            if task.allows_full_source else
+            ("strategy_name", "strategy_summary", "expected_gain", "anchor_edits"),
         )
         edits = [
             AnchorEdit(
@@ -245,12 +265,16 @@ class OpenAICompatibleProvider(AgentProvider):
             "task_name": task.name,
             "task_description": task.description,
             "task_metadata": _task_metadata(task),
+            **({"failure_logs": _kb_musa_failure_logs(node)}
+               if task.benchmark_family == "kb_musa" else {}),
             "current_node": _snapshot_to_dict(context.current),
             "root_node": _snapshot_to_dict(context.root),
             "current_code": node.code,
             "logs": node.logs,
             "failure_stage": node.latest_failure_stage,
         }
+        if task.allows_full_source:
+            user = _without_anchor_metadata(user)
         data = self._chat_json_object(
             system_prompt=prompt,
             user_payload=user,
@@ -282,11 +306,25 @@ class OpenAICompatibleProvider(AgentProvider):
             "Do not delete, rename, or move any existing # <<<IMPROVE:...>>> or # <<<END_IMPROVE>>> anchor markers.\n"
             "Apply the edits yourself and return the complete updated module.\n"
             "Never return JSON, a patch list, an edit plan, or only the changed snippet: the response is executed as the whole submission."
-        ) + _task_prompt_suffix(task, role="code")
+        )
+        if task.allows_full_source:
+            prompt = (
+                "You are the coding agent in a STARK-style workflow.\n"
+                "Return only the full updated Python source code. No markdown fences.\n"
+                "Implement the plan by freely rewriting any part of the complete candidate module. "
+                "You may change, remove or add Python scaffolding, initialization, binding signatures, "
+                "extension declarations, launch logic and device kernels. "
+                "There are no frozen regions or required anchor markers. "
+                "Preserve the reference task semantics and benchmark submission contract.\n"
+                "Never return JSON, a patch list, an edit plan, or only a changed snippet."
+            )
+        prompt += _task_prompt_suffix(task, role="code")
         user = {
             "task_name": task.name,
             "task_description": task.description,
             "task_metadata": _task_metadata(task),
+            **({"failure_logs": _kb_musa_failure_logs(node)}
+               if task.benchmark_family == "kb_musa" else {}),
             "available_anchors": extract_anchor_names(node.code),
             "plan": {
                 "strategy_name": proposal.strategy_name,
@@ -308,6 +346,8 @@ class OpenAICompatibleProvider(AgentProvider):
             "task_experience_memory": _long_term_to_payload(context),
             "current_code": node.code,
         }
+        if task.allows_full_source:
+            user = _without_anchor_metadata(user)
         content = self._chat(
             system_prompt=prompt,
             user_payload=user,
@@ -317,18 +357,37 @@ class OpenAICompatibleProvider(AgentProvider):
         return _strip_code_fences(content)
 
     def debug_code(self, task: TaskSpec, node: SearchNode, context: AgentContext) -> str:
-        debug_focus = _debug_focus_hint(node.latest_failure_stage, task.backend)
+        if task.benchmark_family == "kb_musa":
+            debug_focus = (
+                "Prioritize the KB-MUSA candidate contract first: literal declarations, "
+                "pybind exports, MUSA_EXTENSION calls and intact IMPROVE anchors; only then "
+                "MUSA device launch, include and numerical details."
+            )
+        else:
+            debug_focus = _debug_focus_hint(node.latest_failure_stage, task.backend)
         prompt = (
             "You are the debug agent in a STARK-style workflow.\n"
             "Return only the full corrected Python source code. No markdown fences.\n"
             "Apply the smallest local fix needed to recover compilation, runtime, or correctness.\n"
             "Do not delete, rename, or move any existing # <<<IMPROVE:...>>> or # <<<END_IMPROVE>>> anchor markers.\n"
             f"{debug_focus}"
-        ) + _task_prompt_suffix(task, role="debug")
+        )
+        if task.allows_full_source:
+            prompt = (
+                "You are the debug agent in a STARK-style workflow.\n"
+                "Return only the full corrected Python source code. No markdown fences.\n"
+                "Use the concrete evaluation evidence to recover compilation, runtime and correctness. "
+                "You may rewrite any part of the entire candidate, including Python, binding, "
+                "launch logic and device kernels; no local-fix restriction or required markers apply. "
+                "Preserve the reference semantics and benchmark submission contract."
+            )
+        prompt += _task_prompt_suffix(task, role="debug")
         user = {
             "task_name": task.name,
             "task_description": task.description,
             "task_metadata": _task_metadata(task),
+            **({"failure_logs": _kb_musa_failure_logs(node)}
+               if task.benchmark_family == "kb_musa" else {}),
             "current_node": _snapshot_to_dict(context.current),
             "root_node": _snapshot_to_dict(context.root),
             "related_nodes": [_snapshot_to_dict(item) for item in context.related],
@@ -340,6 +399,8 @@ class OpenAICompatibleProvider(AgentProvider):
             "logs": node.logs,
             "failing_code": node.code,
         }
+        if task.allows_full_source:
+            user = _without_anchor_metadata(user)
         content = self._chat(
             system_prompt=prompt,
             user_payload=user,
@@ -685,6 +746,41 @@ def _long_term_to_payload(context: AgentContext) -> list[dict[str, Any]]:
     ]
 
 
+def _kb_musa_failure_logs(node: SearchNode) -> list[str]:
+    """Current node only; retain specific errors before verbose output tails."""
+    if node.correct or not node.logs:
+        return []
+    values = [str(value) for value in node.logs[-12:]]
+    # The judge appends stdout/stderr after the specific failure message.
+    # Reserve room for every selected log so verbose tails cannot evict it.
+    order = sorted(range(len(values)), key=lambda index: "failure_message" not in values[index])
+    selected = [""] * len(values)
+    budget = 6000
+    for position, index in enumerate(order):
+        allowance = budget - 128 * (len(order) - position - 1)
+        value = values[index]
+        if len(value) > allowance:
+            marker = "\n...[truncated]...\n"
+            room = allowance - len(marker)
+            value = value[:room // 2] + marker + value[-(room - room // 2):]
+        selected[index] = value
+        budget -= len(value)
+    return selected
+
+
+def _without_anchor_metadata(value: Any) -> Any:
+    """Remove framework region-edit hints from a full-source experiment payload."""
+    if isinstance(value, dict):
+        return {
+            key: _without_anchor_metadata(item)
+            for key, item in value.items()
+            if key not in {"available_anchors", "anchor_edits", "changed_anchor_excerpts", "grounded_regions"}
+        }
+    if isinstance(value, list):
+        return [_without_anchor_metadata(item) for item in value]
+    return value
+
+
 def _task_metadata(task: TaskSpec) -> dict[str, Any]:
     return {
         "benchmark_family": task.benchmark_family,
@@ -694,7 +790,7 @@ def _task_metadata(task: TaskSpec) -> dict[str, Any]:
         "backend": task.backend,
         "source_origin": task.source_origin,
         "semantic_profile": semantic_profile_to_prompt_dict(task.semantic_profile),
-        "grounded_regions": [
+        "grounded_regions": [] if task.allows_full_source else [
             {
                 "anchor_name": region.anchor_name,
                 "region_role": region.region_role,
@@ -739,10 +835,51 @@ def _strip_code_fences(text: str) -> str:
 
 def _task_prompt_suffix(task: TaskSpec, role: str) -> str:
     """Role-specific task contract plus the active versioned guidance block."""
+    if task.benchmark_family == "kb_musa":
+        guidance = _kb_musa_guidance_suffix(role)
+        if task.allows_full_source:
+            guidance = "\n".join(
+                line for line in guidance.splitlines()
+                if not any(term in line.lower() for term in ("anchor", "scaffold", "local fix", "local edit"))
+            )
+        return _base_task_prompt_suffix(task, role) + guidance
     return _base_task_prompt_suffix(task, role) + guidance_suffix(role)
 
 
+_KB_MUSA_GUIDANCE_CONFLICTS = (
+    "CUDA",
+    "cuda",
+    "load_inline",
+    "cpp_extension",
+    "MUSA_CU_SRC",
+    "musa_cu",
+    "_stark",
+    "B_library",
+    "B-tier",
+    "dispatch",
+)
+
+
+def _kb_musa_guidance_suffix(role: str) -> str:
+    """Drop guidance fragments that contradict the KB-MUSA candidate ABI."""
+    raw = guidance_suffix(role)
+    if not raw:
+        return ""
+    kept = [
+        line
+        for line in raw.splitlines()
+        if not any(marker in line for marker in _KB_MUSA_GUIDANCE_CONFLICTS)
+    ]
+    while kept and not kept[0].strip():
+        kept.pop(0)
+    while kept and not kept[-1].strip():
+        kept.pop()
+    return ("\n" + "\n".join(kept) + "\n") if kept else ""
+
+
 def _base_task_prompt_suffix(task: TaskSpec, role: str) -> str:
+    if task.benchmark_family == "kb_musa":
+        return _kb_musa_task_prompt_suffix(task, role)
     if task.benchmark_family in {"musa_eval", "musa"}:
         return _musa_eval_task_prompt_suffix(task, role)
     if task.benchmark_family == "kernelbench":
@@ -794,6 +931,89 @@ def _base_task_prompt_suffix(task: TaskSpec, role: str) -> str:
         "The output must be executable Python source using torch and triton, preserve the task entrypoint signature, "
         "preserve all existing anchor markers, and must not include markdown fences or explanations."
     )
+
+
+def _kb_musa_task_prompt_suffix(task: TaskSpec, role: str) -> str:
+    """Contract text for the colleague KernelBench-MUSA single-file profile.
+
+    The official evaluator compiles the two declared extension sources,
+    injects ``MUSA_EXTENSION`` and executes ``ModelNew``; a static parse is
+    never correctness or device evidence.
+    """
+    anchors = extract_anchor_names(task.source_code)
+    anchor_hint = ", ".join(anchors) if anchors else "the IMPROVE anchors in the scaffold"
+    edit_policy = (
+        "Preserve the reference task semantics, evaluator inputs and output structure. "
+        "All implementation details may be rewritten, including module state representation, "
+        "helper methods, C++ ABI names/signatures, launch logic and device kernels. "
+        "There are no frozen regions or required anchor markers. "
+        if task.allows_full_source else
+        "Keep the ModelNew class, its __init__/forward signatures and the model state initialized "
+        "in __init__; edit only the IMPROVE anchor bodies "
+        f"({anchor_hint}). Anchor markers are Python comments outside the C++/device string "
+        "literals: never put a marker inside a source literal and never delete, rename or "
+        "reorder a marker. "
+    )
+    contract = (
+        "\nThis task is a KernelBench-MUSA single-file candidate scored by the colleague "
+        "checkout's candidate contract v1. The evaluator compiles the two declared extension "
+        "sources, loads the resulting module, injects MUSA_EXTENSION, builds ModelNew from "
+        "get_init_inputs() and calls forward with get_inputs(). Hard contract: the module has "
+        "exactly one top-level literal MUSA_CPP_SRC, one top-level literal MUSA_DEVICE_SRC "
+        "(both non-empty strings) and one top-level literal MUSA_FUNCTIONS list of unique "
+        "identifiers. MUSA_CPP_SRC must contain PYBIND11_MODULE(TORCH_EXTENSION_NAME, ...) and "
+        "one module.def(\"<name>\", &<name>, ...) export for every MUSA_FUNCTIONS entry. "
+        "ModelNew.forward must call every declared name directly as MUSA_EXTENSION.<name>(...) "
+        "with no other compute path: MUSA_EXTENSION is injected by the evaluator, so never "
+        "import, alias, wrap or assign it, and never keep a PyTorch fallback in forward. "
+        + edit_policy
+        + "Forbidden anywhere in the module: imports of os, sys, pathlib, "
+        "subprocess, ctypes, multiprocessing, pty, requests, shutil, socket, urllib; calls to "
+        "open, exec, eval, compile, __import__; any JIT extension loader, non-MUSA build path, "
+        "or old 77-package helper/trace plumbing. The current host wrapper is an explicit "
+        "fail-closed placeholder, not a correct kernel: replace it with a real custom MUSA "
+        "operator, never return an identity or PyTorch fallback, and never present a static "
+        "parse as correctness. MUSA stack facts: <musa_runtime.h> is enough to launch; when a "
+        "stream is needed include <torch_musa/csrc/core/MUSAStream.h> and use "
+        "c10::musa::getCurrentMUSAStream(tensor.get_device()); do not guess header paths."
+    )
+    if task.allows_full_source:
+        return contract + {
+            "plan": " Return the planning JSON only. The first plan must replace the failing placeholder with a real operator.",
+            "code": " Return the complete Python module only; implement the plan across any required files embedded in the submission.",
+            "debug": " Return the complete corrected Python module only; fix the reported failure across all necessary components.",
+            "search": " Return the search JSON with the full executable Python module in its code field.",
+        }.get(role, "")
+    if role == "plan":
+        return contract + (
+            " Return the planning JSON only, with no Python source outside JSON. Select the "
+            "anchor edits for this scaffold; the first plan must replace the fail-closed "
+            "placeholder with a real operator, not merely rename it."
+        )
+    if role == "code":
+        return contract + (
+            " Return the complete updated Python module only, without markdown fences or prose. "
+            "Apply the plan yourself and never return JSON, a patch list, or only the changed "
+            "region."
+        )
+    if role == "debug":
+        return contract + (
+            " Return the complete corrected Python module only, without markdown fences or prose. "
+            "Repair order for static contract failures: (1) restore any missing or non-literal "
+            "MUSA_CPP_SRC/MUSA_DEVICE_SRC/MUSA_FUNCTIONS declaration; (2) remove forbidden "
+            "imports or calls; (3) make the pybind exports, MUSA_FUNCTIONS entries and "
+            "MUSA_EXTENSION.<name> calls use the same names; (4) restore a direct "
+            "MUSA_EXTENSION call in forward if a PyTorch fallback or bare helper remains; "
+            "(5) keep the __init__ state and the public signatures; (6) only then debug MUSA "
+            "launch, includes and numerical details. Keep the smallest local edit and do not "
+            "touch scaffold text outside the anchors."
+        )
+    if role == "search":
+        return contract + (
+            " Generate the complete candidate module directly. Return the search JSON only; its "
+            "code field must contain the full executable Python module without markdown fences."
+        )
+    return contract + " Return executable Python code only; do not include markdown fences or prose."
 
 
 def _musa_eval_task_prompt_suffix(task: TaskSpec, role: str) -> str:

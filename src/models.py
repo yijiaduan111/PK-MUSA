@@ -65,6 +65,12 @@ class TaskSpec:
     # The task package's own judge contract (tier, dtype/tolerance, library
     # policy, kernel scope, frozen list).  Only MUSA task packages declare one.
     musa_contract: MusaTaskContract | None = None
+    # Optimization edit policy; independent of benchmark submission requirements.
+    candidate_edit_mode: str = "anchors"
+
+    @property
+    def allows_full_source(self) -> bool:
+        return self.benchmark_family == "kb_musa" and self.candidate_edit_mode == "full_source"
 
     def strategy_map(self) -> dict[str, StrategySpec]:
         return {strategy.name: strategy for strategy in self.strategy_catalog}
