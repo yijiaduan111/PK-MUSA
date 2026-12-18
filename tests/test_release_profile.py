@@ -80,10 +80,10 @@ class MusaReleaseProfileTests(unittest.TestCase):
 
     def test_project_urls_point_at_the_musa_fork_and_keep_upstream(self):
         text = self._pyproject()
-        self.assertIn("fqh220318/KernelWeaver_MUSA", text)
+        self.assertIn("yijiaduan111/PK-MUSA", text)
         self.assertIn("yijiaduan111/KernelWeaver", text)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("fqh220318/KernelWeaver_MUSA", readme)
+        self.assertIn("yijiaduan111/PK-MUSA", readme)
         self.assertIn("yijiaduan111/KernelWeaver", readme)
         self.assertIn("docs/MUSA_SETUP.md", readme)
         self.assertNotIn("git clone --branch feature/memory-wiki", readme)

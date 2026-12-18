@@ -21,6 +21,7 @@ from ..semantics import semantic_profile_to_prompt_dict
 from ..utils import extract_anchor_names
 from .base_provider import AgentProvider
 from .prompt_guidance import guidance_suffix
+from ..deliberation.render import strategy_portfolio_to_prompt_dict
 
 
 @dataclass(slots=True)
@@ -166,7 +167,10 @@ class OpenAICompatibleProvider(AgentProvider):
                 '"expected_gain":"...","risk_notes":"..."}\n'
                 "Describe the implementation plan in strategy_summary."
             )
-        prompt += _task_prompt_suffix(task, role="plan")
+        prompt += _task_prompt_suffix(task, role="plan", node=node)
+        if task.allows_full_source and context.long_term:
+            prompt += ("\nTask experience is unverified historical advice, not a constraint. "
+                       "Judge applicability using the current task and evaluation; all source remains editable.")
         user = {
             "task_name": task.name,
             "task_description": task.description,
@@ -183,6 +187,12 @@ class OpenAICompatibleProvider(AgentProvider):
         }
         if task.allows_full_source:
             user.pop("available_anchors", None)
+        if task.strategy_portfolio is not None:
+            prompt += (
+                "\nThe strategy_portfolio in task_metadata contains optional priors from multiple models. "
+                "Evaluate them against this task and measured evidence; they are never edit boundaries. "
+                "In full-source mode, you may rewrite any part of the complete candidate module."
+            )
         if context.workflow_guidance:
             prompt += (
                 "\nFollow the supplied KDA-style evidence workflow. Select exactly one primary "
@@ -195,14 +205,24 @@ class OpenAICompatibleProvider(AgentProvider):
             user["workflow_guidance"] = context.workflow_guidance
         operator_memory = list(context.operator_memory or context.domain_wiki_evidence)
         if operator_memory:
-            prompt += (
-                "\nThe supplied long_term_operator_memory is a curated, architecture-scoped prior. "
-                "It is not permission to change the task contract or build path. Apply at most "
-                "one matching hypothesis, obey every avoid/global constraint, and keep the existing "
-                "extension loader and grounded scaffold unchanged. Do not introduce a second loader, "
-                "dependency, DSL, or unsupported architecture feature. Correctness and measured "
-                "runtime against the root are the only promotion criteria."
-            )
+            if task.allows_full_source:
+                prompt += (
+                    "\nThe supplied long_term_operator_memory contains version-scoped reference knowledge. "
+                    "Check each page's applicability and evidence against this task and environment. "
+                    "It is advisory, not an editing boundary: all candidate source remains editable, "
+                    "including the wrapper, binding, extension declarations, launch logic and kernels. "
+                    "Preserve reference semantics and the benchmark submission contract. "
+                    "Correctness and measured runtime remain the promotion criteria."
+                )
+            else:
+                prompt += (
+                    "\nThe supplied long_term_operator_memory is a curated, architecture-scoped prior. "
+                    "It is not permission to change the task contract or build path. Apply at most "
+                    "one matching hypothesis, obey every avoid/global constraint, and keep the existing "
+                    "extension loader and grounded scaffold unchanged. Do not introduce a second loader, "
+                    "dependency, DSL, or unsupported architecture feature. Correctness and measured "
+                    "runtime against the root are the only promotion criteria."
+                )
             user["long_term_operator_memory"] = operator_memory
             if any(item.get("knowledge_scope") == "public_general" for item in operator_memory):
                 prompt += (
@@ -260,7 +280,12 @@ class OpenAICompatibleProvider(AgentProvider):
             "You are the single Search Agent in a STARK ablation. Return JSON only.\n"
             "Do not split planning, coding, or debugging into separate roles. Generate the next full candidate directly.\n"
             'Required JSON schema: {"strategy_name":"...","strategy_summary":"...","expected_gain":"...","risk_notes":"...","code":"..."}'
-        ) + _task_prompt_suffix(task, role="search")
+        ) + _task_prompt_suffix(task, role="search", node=node)
+        if task.strategy_portfolio is not None:
+            prompt += (
+                "\nUse the multi-model strategy portfolio in task_metadata as optional guidance, "
+                "not as an edit boundary; in full-source mode rewrite any part of the candidate as needed."
+            )
         user = {
             "task_name": task.name,
             "task_description": task.description,
@@ -318,7 +343,10 @@ class OpenAICompatibleProvider(AgentProvider):
                 "Preserve the reference task semantics and benchmark submission contract.\n"
                 "Never return JSON, a patch list, an edit plan, or only a changed snippet."
             )
-        prompt += _task_prompt_suffix(task, role="code")
+        prompt += _task_prompt_suffix(task, role="code", node=node)
+        if task.allows_full_source and context.long_term:
+            prompt += ("\nTask experience is unverified historical advice, not a constraint. "
+                       "Judge applicability using the current task and evaluation; all source remains editable.")
         user = {
             "task_name": task.name,
             "task_description": task.description,
@@ -381,7 +409,10 @@ class OpenAICompatibleProvider(AgentProvider):
                 "launch logic and device kernels; no local-fix restriction or required markers apply. "
                 "Preserve the reference semantics and benchmark submission contract."
             )
-        prompt += _task_prompt_suffix(task, role="debug")
+        prompt += _task_prompt_suffix(task, role="debug", node=node)
+        if task.allows_full_source and context.long_term:
+            prompt += ("\nTask experience is unverified historical advice, not a constraint. "
+                       "Judge applicability using the current task and evaluation; all source remains editable.")
         user = {
             "task_name": task.name,
             "task_description": task.description,
@@ -408,6 +439,16 @@ class OpenAICompatibleProvider(AgentProvider):
             reasoning_effort=self.config.debug_reasoning_effort,
         )
         return _strip_code_fences(content)
+
+    def generate_text(
+        self, system_prompt: str, user_payload: dict[str, Any],
+        temperature: float = 0.0, purpose: str = "text",
+    ) -> str:
+        """Use the configured transport for task-level deliberation text."""
+        from ..experiment.resource_cost import logical_call
+
+        with logical_call(purpose):
+            return self._chat(system_prompt, user_payload, temperature)
 
     def _chat(
         self,
@@ -782,7 +823,7 @@ def _without_anchor_metadata(value: Any) -> Any:
 
 
 def _task_metadata(task: TaskSpec) -> dict[str, Any]:
-    return {
+    metadata = {
         "benchmark_family": task.benchmark_family,
         "entry_kind": task.entry_kind,
         "level": task.level,
@@ -802,6 +843,14 @@ def _task_metadata(task: TaskSpec) -> dict[str, Any]:
             for region in task.grounded_regions
         ],
     }
+    portfolio = strategy_portfolio_to_prompt_dict(
+        task.strategy_portfolio, include_anchor_targets=not task.allows_full_source
+    )
+    if portfolio is not None:
+        metadata["strategy_portfolio"] = portfolio
+    if task.allows_full_source:
+        metadata["candidate_edit_mode"] = "full_source"
+    return metadata
 
 def _parse_json_object(text: str) -> dict[str, Any]:
     cleaned = _strip_code_fences(text)
@@ -833,7 +882,7 @@ def _strip_code_fences(text: str) -> str:
     return cleaned.strip()
 
 
-def _task_prompt_suffix(task: TaskSpec, role: str) -> str:
+def _task_prompt_suffix(task: TaskSpec, role: str, node: SearchNode | None = None) -> str:
     """Role-specific task contract plus the active versioned guidance block."""
     if task.benchmark_family == "kb_musa":
         guidance = _kb_musa_guidance_suffix(role)
@@ -842,7 +891,7 @@ def _task_prompt_suffix(task: TaskSpec, role: str) -> str:
                 line for line in guidance.splitlines()
                 if not any(term in line.lower() for term in ("anchor", "scaffold", "local fix", "local edit"))
             )
-        return _base_task_prompt_suffix(task, role) + guidance
+        return _base_task_prompt_suffix(task, role, node=node) + guidance
     return _base_task_prompt_suffix(task, role) + guidance_suffix(role)
 
 
@@ -877,9 +926,9 @@ def _kb_musa_guidance_suffix(role: str) -> str:
     return ("\n" + "\n".join(kept) + "\n") if kept else ""
 
 
-def _base_task_prompt_suffix(task: TaskSpec, role: str) -> str:
+def _base_task_prompt_suffix(task: TaskSpec, role: str, node: SearchNode | None = None) -> str:
     if task.benchmark_family == "kb_musa":
-        return _kb_musa_task_prompt_suffix(task, role)
+        return _kb_musa_task_prompt_suffix(task, role, node=node)
     if task.benchmark_family in {"musa_eval", "musa"}:
         return _musa_eval_task_prompt_suffix(task, role)
     if task.benchmark_family == "kernelbench":
@@ -933,7 +982,7 @@ def _base_task_prompt_suffix(task: TaskSpec, role: str) -> str:
     )
 
 
-def _kb_musa_task_prompt_suffix(task: TaskSpec, role: str) -> str:
+def _kb_musa_task_prompt_suffix(task: TaskSpec, role: str, node: SearchNode | None = None) -> str:
     """Contract text for the colleague KernelBench-MUSA single-file profile.
 
     The official evaluator compiles the two declared extension sources,
@@ -970,16 +1019,24 @@ def _kb_musa_task_prompt_suffix(task: TaskSpec, role: str) -> str:
         + "Forbidden anywhere in the module: imports of os, sys, pathlib, "
         "subprocess, ctypes, multiprocessing, pty, requests, shutil, socket, urllib; calls to "
         "open, exec, eval, compile, __import__; any JIT extension loader, non-MUSA build path, "
-        "or old 77-package helper/trace plumbing. The current host wrapper is an explicit "
-        "fail-closed placeholder, not a correct kernel: replace it with a real custom MUSA "
-        "operator, never return an identity or PyTorch fallback, and never present a static "
-        "parse as correctness. MUSA stack facts: <musa_runtime.h> is enough to launch; when a "
+        "or old 77-package helper/trace plumbing. Never return an identity or PyTorch fallback, "
+        "and never present a static parse as correctness. MUSA stack facts: "
+        "<musa_runtime.h> is enough to launch; when a "
         "stream is needed include <torch_musa/csrc/core/MUSAStream.h> and use "
         "c10::musa::getCurrentMUSAStream(tensor.get_device()); do not guess header paths."
     )
+    # Node identity is insufficient: phase two reuses a validated candidate as root.
+    # Only the exact generated placeholder source is known to be unimplemented.
+    if node is not None and not node.correct and node.code == task.source_code:
+        source = node.code
+        if "TORCH_CHECK(false," in source and "MUSA kernel is not implemented yet" in source:
+            contract += (
+                " The current host wrapper is a fail-closed placeholder, not a correct "
+                "kernel; replace it with a real custom MUSA operator."
+            )
     if task.allows_full_source:
         return contract + {
-            "plan": " Return the planning JSON only. The first plan must replace the failing placeholder with a real operator.",
+            "plan": " Return the planning JSON only.",
             "code": " Return the complete Python module only; implement the plan across any required files embedded in the submission.",
             "debug": " Return the complete corrected Python module only; fix the reported failure across all necessary components.",
             "search": " Return the search JSON with the full executable Python module in its code field.",
@@ -987,8 +1044,7 @@ def _kb_musa_task_prompt_suffix(task: TaskSpec, role: str) -> str:
     if role == "plan":
         return contract + (
             " Return the planning JSON only, with no Python source outside JSON. Select the "
-            "anchor edits for this scaffold; the first plan must replace the fail-closed "
-            "placeholder with a real operator, not merely rename it."
+            "anchor edits for the current candidate."
         )
     if role == "code":
         return contract + (

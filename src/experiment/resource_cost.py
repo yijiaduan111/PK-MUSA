@@ -9,6 +9,7 @@ pretend HTTP time is end-to-end task time.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
 try:  # POSIX-only advisory lock; Windows development hosts cannot import fcntl.
     import fcntl
@@ -19,6 +20,9 @@ import os
 from pathlib import Path
 import time
 import uuid
+
+
+_call_context: ContextVar[dict | None] = ContextVar("llm_call_context", default=None)
 
 
 def normalize_usage(payload: dict, *, protocol: str = "openai") -> dict:
@@ -75,11 +79,12 @@ def http_attempt(model: str):
         yield info
         return
     path = Path(destination)
+    call = _call_context.get() or {}
     identity = {"schema_version": 1, "request_id": uuid.uuid4().hex,
                 "method": os.environ.get("PYRAMID_COST_METHOD"),
                 "task": os.environ.get("PYRAMID_COST_TASK"), "model": model,
-                "logical_call_id": os.environ.get("PYRAMID_COST_CALL_ID"),
-                "role": os.environ.get("PYRAMID_COST_ROLE")}
+                "logical_call_id": call.get("id", os.environ.get("PYRAMID_COST_CALL_ID")),
+                "role": call.get("role", os.environ.get("PYRAMID_COST_ROLE"))}
     _append(path, {**identity, "event": "http_start",
                    "timestamp_utc": datetime.now(timezone.utc).isoformat()})
     started = time.perf_counter()
@@ -127,18 +132,15 @@ def summarize_http(events: list[dict]) -> dict:
 
 @contextmanager
 def logical_call(role: str):
-    """Group HTTP retries within a serial logical generation call."""
-    keys = {"PYRAMID_COST_CALL_ID": uuid.uuid4().hex, "PYRAMID_COST_ROLE": role}
-    old = {key: os.environ.get(key) for key in keys}
-    os.environ.update(keys)
+    """Group retries without sharing mutable context across discussion threads."""
+    if _call_context.get() is not None:
+        yield
+        return
+    token = _call_context.set({"id": uuid.uuid4().hex, "role": role})
     try:
         yield
     finally:
-        for key, value in old.items():
-            if value is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = value
+        _call_context.reset(token)
 
 
 @contextmanager

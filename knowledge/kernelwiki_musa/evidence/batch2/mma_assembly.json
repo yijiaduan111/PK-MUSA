@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/usr/local/musa/bin/mcc",
+    "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/matrix_probe.mu",
+    "--offload-arch=mp_22",
+    "--musa-device-only",
+    "-O2",
+    "-S",
+    "-o",
+    "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/matrix_device.s"
+  ],
+  "returncode": 0,
+  "stdout": "",
+  "stderr": "",
+  "source_sha256": "6c63c72c866a99a5d22fa0c2772e8650a7a407db99d94f05d89873d814d1444f",
+  "assembly_sha256": "040af6b3ef641a082b72d3ee4bd0eb14e718e856e4376179dd3bcd308b5c6a29",
+  "mma_instructions": [
+    "[N-sD---]\t\tMMA.161616 R2[4:2][2:1].f32, R16[2:2][2:1].f16.row, R12[2:2][2:1].f16.row, 0"
+  ]
+}

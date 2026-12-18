@@ -1,0 +1,140 @@
+{
+  "script_sha256": "587927119c9a6370d91a458050a554539502e2bf032086cd97bca7a7d4974ba3",
+  "torch": "2.2.0",
+  "torch_musa": "1.3.0+81caf0a",
+  "semantics": [
+    {
+      "name": "channel_broadcast_cpu",
+      "passed": true,
+      "shape": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "trailing_dimension_mismatch_cpu",
+      "passed": true
+    },
+    {
+      "name": "noncontiguous_transpose_cpu",
+      "passed": true,
+      "stride": [
+        60,
+        1,
+        5,
+        20
+      ]
+    },
+    {
+      "name": "expanded_zero_stride_cpu",
+      "passed": true,
+      "stride": [
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "keepdim_reduction_cpu",
+      "passed": true,
+      "shape": [
+        2,
+        1,
+        4,
+        1
+      ]
+    },
+    {
+      "name": "integer_sum_dtype_cpu",
+      "passed": true,
+      "dtype": "torch.int64"
+    },
+    {
+      "name": "large_finite_softmax_cpu",
+      "passed": true
+    },
+    {
+      "name": "all_negative_inf_softmax_cpu",
+      "passed": true,
+      "all_nan": true
+    },
+    {
+      "name": "channel_broadcast_musa",
+      "passed": true,
+      "shape": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "trailing_dimension_mismatch_musa",
+      "passed": true
+    },
+    {
+      "name": "noncontiguous_transpose_musa",
+      "passed": true,
+      "stride": [
+        60,
+        1,
+        5,
+        20
+      ]
+    },
+    {
+      "name": "expanded_zero_stride_musa",
+      "passed": true,
+      "stride": [
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "keepdim_reduction_musa",
+      "passed": true,
+      "shape": [
+        2,
+        1,
+        4,
+        1
+      ]
+    },
+    {
+      "name": "integer_sum_dtype_musa",
+      "passed": true,
+      "dtype": "torch.int64"
+    },
+    {
+      "name": "large_finite_softmax_musa",
+      "passed": true
+    },
+    {
+      "name": "all_negative_inf_softmax_musa",
+      "passed": true,
+      "all_nan": true
+    }
+  ],
+  "profiler": {
+    "supported_activities": [
+      "ProfilerActivity.CPU"
+    ],
+    "status": "recorded",
+    "trace_categories": {
+      "cpu_op": 13,
+      "musa_runtime": 3,
+      "ac2g": 5,
+      "musa_driver": 1,
+      "kernel": 1,
+      "": 36,
+      "Trace": 1
+    },
+    "table": "-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self MUSA   Self MUSA %    MUSA total  MUSA time avg    # of Calls  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                              aten::add        42.75%     221.000us        81.04%     419.000us     419.000us      18.000us       100.00%      18.000us      18.000us             1  \n                                               aten::to         1.35%       7.000us        11.03%      57.000us      28.500us       0.000us         0.00%       0.000us       0.000us             2  \n                                         aten::_to_copy         6.00%      31.000us        10.44%      54.000us      27.000us       0.000us         0.00%       0.000us       0.000us             2  \n                                    aten::empty_strided         1.35%       7.000us         1.35%       7.000us       3.500us       0.000us         0.00%       0.000us       0.000us             2  \n                                            aten::copy_         3.09%      16.000us         3.09%      16.000us       8.000us       0.000us         0.00%       0.000us       0.000us             2  \n                                             aten::item         0.77%       4.000us         1.16%       6.000us       3.000us       0.000us         0.00%       0.000us       0.000us             2  \n                              aten::_local_scalar_dense         0.39%       2.000us         0.39%       2.000us       1.000us       0.000us         0.00%       0.000us       0.000us             2  \n                                       musaLaunchKernel        17.41%      90.000us        25.34%     131.000us     131.000us       0.000us         0.00%       0.000us       0.000us             1  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \nSelf CPU time total: 517.000us\nSelf MUSA time total: 18.000us\n"
+  },
+  "status": "passed"
+}

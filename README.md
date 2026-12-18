@@ -37,7 +37,7 @@ provided and validated. Other backend interfaces do not imply tested NPU support
 ## Installation
 
 ```bash
-git clone --branch musa-port --recurse-submodules https://github.com/fqh220318/KernelWeaver_MUSA.git
+git clone --branch musa-port --recurse-submodules https://github.com/yijiaduan111/PK-MUSA.git
 cd KernelWeaver_MUSA
 python -m pip install -e ".[benchmark,test]"
 git -C KernelBench apply --check ../patches/kernelbench-compat.patch

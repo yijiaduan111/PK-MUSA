@@ -1,0 +1,4 @@
+
+data_ptr() -> int
+
+Returns the address of the first element of :attr:`self` tensor.

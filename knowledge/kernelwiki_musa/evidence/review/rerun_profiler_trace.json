@@ -1,0 +1,398 @@
+
+{
+  "schemaVersion": 1,
+  "deviceProperties": [
+    {
+      "id": 0, "name": "MTT S4000", "totalGlobalMem": 51444887552,
+      "computeMajor": 3, "computeMinor": 2,
+      "maxThreadsPerBlock": 1024, "maxThreadsPerMultiprocessor": 6144,
+      "regsPerBlock": 262144, "regsPerMultiprocessor": 131072, "warpSize": 128,
+      "sharedMemPerBlock": 73728, "sharedMemPerMultiprocessor": 73728,
+      "numSms": 56, "sharedMemPerBlockOptin": 73728
+    }
+  ],
+  "record_shapes": 1,
+  "traceEvents": [
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::add", "pid": 558549, "tid": 558549,
+    "ts": 1797173594080857, "dur": 420,
+    "args": {
+      "External id": 1,"Sequence number": 0, "Fwd thread id": 0, "Concrete Inputs": ["", "", "1"], "Input type": ["float", "long int", "Scalar"], "Input Dims": [[128], [], []], "Ev Idx": 0
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::to", "pid": 558549, "tid": 558549,
+    "ts": 1797173594080889, "dur": 54,
+    "args": {
+      "External id": 2,"Concrete Inputs": ["", "6", "False", "False", ""], "Input type": ["long int", "Scalar", "Scalar", "Scalar", ""], "Input Dims": [[], [], [], [], []], "Ev Idx": 1
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::_to_copy", "pid": 558549, "tid": 558549,
+    "ts": 1797173594080892, "dur": 51,
+    "args": {
+      "External id": 3,"Concrete Inputs": ["", "6", "", "", "", "False", ""], "Input type": ["long int", "Scalar", "", "", "", "Scalar", ""], "Input Dims": [[], [], [], [], [], [], []], "Ev Idx": 2
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::empty_strided", "pid": 558549, "tid": 558549,
+    "ts": 1797173594080915, "dur": 7,
+    "args": {
+      "External id": 4,"Concrete Inputs": ["[]", "[]", "6", "0", "", "False"], "Input type": ["ScalarList", "ScalarList", "Scalar", "Scalar", "", "Scalar"], "Input Dims": [[], [], [], [], [], []], "Ev Idx": 3
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::copy_", "pid": 558549, "tid": 558549,
+    "ts": 1797173594080926, "dur": 16,
+    "args": {
+      "External id": 5,"Concrete Inputs": ["", "", "False"], "Input type": ["float", "long int", "Scalar"], "Input Dims": [[], [], []], "Ev Idx": 4
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::item", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081045, "dur": 6,
+    "args": {
+      "External id": 6,"Concrete Inputs": [""], "Input type": ["float"], "Input Dims": [[]], "Ev Idx": 5
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::_local_scalar_dense", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081048, "dur": 3,
+    "args": {
+      "External id": 7,"Concrete Inputs": [""], "Input type": ["float"], "Input Dims": [[]], "Ev Idx": 6
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::to", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081056, "dur": 5,
+    "args": {
+      "External id": 8,"Concrete Inputs": ["", "6", "False", "False", ""], "Input type": ["long int", "Scalar", "Scalar", "Scalar", ""], "Input Dims": [[], [], [], [], []], "Ev Idx": 7
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::_to_copy", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081057, "dur": 4,
+    "args": {
+      "External id": 9,"Concrete Inputs": ["", "6", "", "", "", "False", ""], "Input type": ["long int", "Scalar", "", "", "", "Scalar", ""], "Input Dims": [[], [], [], [], [], [], []], "Ev Idx": 8
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::empty_strided", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081058, "dur": 1,
+    "args": {
+      "External id": 10,"Concrete Inputs": ["[]", "[]", "6", "0", "", "False"], "Input type": ["ScalarList", "ScalarList", "Scalar", "Scalar", "", "Scalar"], "Input Dims": [[], [], [], [], [], []], "Ev Idx": 9
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::copy_", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081060, "dur": 1,
+    "args": {
+      "External id": 11,"Concrete Inputs": ["", "", "False"], "Input type": ["float", "long int", "Scalar"], "Input Dims": [[], [], []], "Ev Idx": 10
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::item", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081070, "dur": 1,
+    "args": {
+      "External id": 12,"Concrete Inputs": [""], "Input type": ["float"], "Input Dims": [[]], "Ev Idx": 11
+    }
+  },
+  {
+    "ph": "X", "cat": "cpu_op", "name": "aten::_local_scalar_dense", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081071, "dur": 0,
+    "args": {
+      "External id": 13,"Concrete Inputs": [""], "Input type": ["float"], "Input Dims": [[]], "Ev Idx": 12
+    }
+  },
+  {
+    "ph": "X", "cat": "musa_runtime", "name": "musaLaunchKernel", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081129, "dur": 131,
+    "args": {
+      "External id": 770, "Linked id": 1,
+      "cbid": 211, "correlation": 770
+    }
+  },
+  {
+    "ph": "s", "id": 770, "pid": 558549, "tid": 558549, "ts": 1797173594081129,
+    "cat": "ac2g", "name": "ac2g"
+  },
+  {
+    "ph": "X", "cat": "musa_driver", "name": "muLaunchKernel", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081218, "dur": 41,
+    "args": {
+      "External id": 770, "Linked id": 1,
+      "cbid": 307, "correlation": 770
+    }
+  },
+  {
+    "ph": "s", "id": 770, "pid": 558549, "tid": 558549, "ts": 1797173594081218,
+    "cat": "ac2g", "name": "ac2g"
+  },
+  {
+    "ph": "X", "cat": "kernel", "name": "void musa::dnn::(anonymous namespace)::kernel_unary<float, musa::dnn::(anonymous namespace)::AddOp, float, float, 128>(float*, float const*, unsigned long, float, float, void const*, void const*, musa::dnn::ParamType, musa::dnn::ParamType, float, float, float)", "pid": 0, "tid": 0,
+    "ts": 1797173594081397, "dur": 18,
+    "args": {
+      "External id": 770, "Linked id": 1,
+      "queued": 51689163563590, "device": 0, "context": 0,
+      "stream": 0, "correlation": 770,
+      "registers per thread": 0,
+      "shared memory": 73728,
+      "blocks per SM": 0.017857144,
+      "warps per SM": 0.5714286,
+      "grid": [1, 1, 1],
+      "block": [1024, 1, 1],
+      "est. achieved occupancy %": 0
+    }
+  },
+  {
+    "ph": "f", "id": 770, "pid": 0, "tid": 0, "ts": 1797173594081397,
+    "cat": "ac2g", "name": "ac2g", "bp": "e"
+  },
+  {
+    "ph": "X", "cat": "musa_runtime", "name": "musaDeviceSynchronize", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081342, "dur": 86,
+    "args": {
+      "External id": 774,
+      "cbid": 165, "correlation": 774
+    }
+  },
+  {
+    "ph": "s", "id": 774, "pid": 558549, "tid": 558549, "ts": 1797173594081342,
+    "cat": "ac2g", "name": "ac2g"
+  },
+  {
+    "ph": "X", "cat": "musa_runtime", "name": "musaDeviceSynchronize", "pid": 558549, "tid": 558549,
+    "ts": 1797173594081489, "dur": 12,
+    "args": {
+      "External id": 778,
+      "cbid": 165, "correlation": 778
+    }
+  },
+  {
+    "ph": "s", "id": 778, "pid": 558549, "tid": 558549, "ts": 1797173594081489,
+    "cat": "ac2g", "name": "ac2g"
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 558549, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 558549, "tid": 0,
+    "args": {
+      "labels": "CPU"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 558549, "tid": 0,
+    "args": {
+      "sort_index": 558549
+    }
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 0, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 0, "tid": 0,
+    "args": {
+      "labels": "GPU 0"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 0, "tid": 0,
+    "args": {
+      "sort_index": 16777216
+    }
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 1, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 1, "tid": 0,
+    "args": {
+      "labels": "GPU 1"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 1, "tid": 0,
+    "args": {
+      "sort_index": 16777217
+    }
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 2, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 2, "tid": 0,
+    "args": {
+      "labels": "GPU 2"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 2, "tid": 0,
+    "args": {
+      "sort_index": 16777218
+    }
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 3, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 3, "tid": 0,
+    "args": {
+      "labels": "GPU 3"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 3, "tid": 0,
+    "args": {
+      "sort_index": 16777219
+    }
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 4, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 4, "tid": 0,
+    "args": {
+      "labels": "GPU 4"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 4, "tid": 0,
+    "args": {
+      "sort_index": 16777220
+    }
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 5, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 5, "tid": 0,
+    "args": {
+      "labels": "GPU 5"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 5, "tid": 0,
+    "args": {
+      "sort_index": 16777221
+    }
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 6, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 6, "tid": 0,
+    "args": {
+      "labels": "GPU 6"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 6, "tid": 0,
+    "args": {
+      "sort_index": 16777222
+    }
+  },
+  {
+    "name": "process_name", "ph": "M", "ts": 1797173594080662, "pid": 7, "tid": 0,
+    "args": {
+      "name": "python"
+    }
+  },
+  {
+    "name": "process_labels", "ph": "M", "ts": 1797173594080662, "pid": 7, "tid": 0,
+    "args": {
+      "labels": "GPU 7"
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 7, "tid": 0,
+    "args": {
+      "sort_index": 16777223
+    }
+  },
+  {
+    "name": "thread_name", "ph": "M", "ts": 1797173594080662, "pid": 0, "tid": 0,
+    "args": {
+      "name": "stream 0 "
+    }
+  },
+  {
+    "name": "thread_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 0, "tid": 0,
+    "args": {
+      "sort_index": 0
+    }
+  },
+  {
+    "name": "thread_name", "ph": "M", "ts": 1797173594080662, "pid": 558549, "tid": 558549,
+    "args": {
+      "name": "thread 558549 (python)"
+    }
+  },
+  {
+    "name": "thread_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 558549, "tid": 558549,
+    "args": {
+      "sort_index": 558549
+    }
+  },
+  {
+    "name": "thread_name", "ph": "M", "ts": 1797173594080662, "pid": 558549, "tid": 558549,
+    "args": {
+      "name": "thread 558549 (python)"
+    }
+  },
+  {
+    "name": "thread_sort_index", "ph": "M", "ts": 1797173594080662, "pid": 558549, "tid": 558549,
+    "args": {
+      "sort_index": 558549
+    }
+  },
+  {
+    "ph": "X", "cat": "Trace", "ts": 1797173594080561, "dur": 959,
+    "pid": "Spans", "tid": "PyTorch Profiler",
+    "name": "PyTorch Profiler (0)",
+    "args": {
+      "Op count": 0
+    }
+  },
+  {
+    "name": "process_sort_index", "ph": "M", "ts": 1797173594080561,
+    "pid": "Spans", "tid": 0,
+    "args": {
+      "sort_index": 536870912
+    }
+  },
+  {
+    "name": "Iteration Start: PyTorch Profiler", "ph": "i", "s": "g",
+    "pid": "Traces", "tid": "Trace PyTorch Profiler", "ts": 1797173594080561
+  },
+  {
+    "name": "Record Window End", "ph": "i", "s": "g",
+    "pid": "", "tid": "", "ts": 1797173594081722
+  }
+  ],
+  "traceName": "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-review/rerun/profiler_trace.json"
+}

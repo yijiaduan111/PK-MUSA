@@ -3,7 +3,16 @@
 from __future__ import annotations
 
 import json
+import math
+import os
 import re
+import tempfile
+from contextlib import contextmanager
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - no cross-process lock on Windows
+    fcntl = None
 from pathlib import Path
 from typing import Any
 
@@ -22,11 +31,11 @@ def _lesson(node) -> str:
     failure = str(node.failure_type or "failure")
     logs = " ".join(str(x) for x in (node.logs or []) if x)
     if node.correct and node.speedup is not None and node.speedup >= 1.0:
-        return f"REUSE cautiously: {strategy} was correct and reached {node.speedup:.3f}x. Preserve its validated launch and indexing structure."
+        return f"REUSE cautiously: {strategy} was correct and reached {node.speedup:.3f}x. Consider its validated launch and indexing structure when applicable."
     if node.correct:
-        return f"CORRECT_BUT_SLOW: {strategy} was correct but not faster. Keep semantics and change one performance dimension at a time."
+        return f"CORRECT_BUT_SLOW: {strategy} was correct but not faster. Seek a faster implementation while preserving semantics."
     if node.latest_failure_stage == "compile":
-        return f"AVOID: {strategy} did not compile ({failure}). Check CUDA APIs, includes, types, launch dimensions, and wrapper signatures. {logs[-240:]}"
+        return f"AVOID: {strategy} did not compile ({failure}). Check device APIs, includes, types, launch dimensions, and wrapper signatures. {logs[-240:]}"
     if node.latest_failure_stage == "runtime":
         return f"AVOID: {strategy} failed at runtime ({failure}). Add bounds checks, 64-bit index arithmetic, valid launch geometry, and synchronization checks. {logs[-240:]}"
     if node.latest_failure_stage == "correctness":
@@ -57,13 +66,28 @@ class TaskExperienceJournal:
     def __init__(self, path: str | Path | None, top_k: int = 4):
         self.path = Path(path) if path else None
         self.top_k = max(1, int(top_k))
-        self.entries: list[dict[str, Any]] = []
-        if self.path and self.path.exists():
+        self.entries = self._read()
+
+    def _read(self) -> list[dict[str, Any]]:
+        if not self.path or not self.path.exists():
+            return []
+        payload = json.loads(self.path.read_text(encoding="utf-8"))
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, list) or not all(isinstance(item, dict) for item in entries):
+            raise ValueError(f"Invalid task experience journal: {self.path}")
+        return entries
+
+    @contextmanager
+    def _write_lock(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.with_name(self.path.name + ".lock").open("a", encoding="utf-8") as lock:
+            if fcntl is not None:
+                fcntl.flock(lock, fcntl.LOCK_EX)
             try:
-                payload = json.loads(self.path.read_text(encoding="utf-8"))
-                self.entries = list(payload.get("entries") or [])
-            except (OSError, ValueError, TypeError):
-                self.entries = []
+                yield
+            finally:
+                if fcntl is not None:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
 
     def retrieve(self, task) -> list[dict[str, Any]]:
         if not self.entries:
@@ -103,8 +127,9 @@ class TaskExperienceJournal:
         candidates = [node for node_id, node in result.nodes.items() if node_id != "root"]
         selected = sorted([n for n in candidates if n.correct], key=lambda n: (n.speedup is None, -(n.speedup or 0)))[:2]
         selected += [n for n in candidates if not n.correct][:2]
+        additions = []
         for node in selected:
-            self.entries.append({
+            additions.append({
                 "task_name": task.name,
                 "op_type": _op_type(task),
                 "backend": task.backend,
@@ -114,12 +139,30 @@ class TaskExperienceJournal:
                 "outcome": "correct" if node.correct else "failed",
                 "failure_stage": node.latest_failure_stage,
                 "failure_type": node.failure_type,
-                "speedup": node.speedup,
+                "speedup": node.speedup if node.speedup is not None and math.isfinite(node.speedup) else None,
                 "lesson": _lesson(node),
             })
-        self.entries = self.entries[-256:]
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"version": 1, "entries": self.entries}, indent=2, ensure_ascii=False), encoding="utf-8")
+        if not additions:
+            return
+        # Reload under the lock so independently launched workers do not lose
+        # each other's updates. Atomic replacement keeps readers from seeing
+        # a half-written journal.
+        with self._write_lock():
+            self.entries = (self._read() + additions)[-256:]
+            data = json.dumps({"version": 1, "entries": self.entries}, indent=2,
+                              ensure_ascii=False, allow_nan=False)
+            temporary = None
+            try:
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.path.parent,
+                                                 prefix=self.path.name + ".", delete=False) as handle:
+                    temporary = Path(handle.name)
+                    handle.write(data)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(temporary, self.path)
+            finally:
+                if temporary is not None and temporary.exists():
+                    temporary.unlink()
 
 
 # Compatibility import for experiment scripts and manifests created before the

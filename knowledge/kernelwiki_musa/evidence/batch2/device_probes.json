@@ -1,0 +1,72 @@
+{
+  "matrix_probe.mu": {
+    "source_sha256": "6c63c72c866a99a5d22fa0c2772e8650a7a407db99d94f05d89873d814d1444f",
+    "build": {
+      "command": [
+        "/usr/local/musa/bin/mcc",
+        "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/matrix_probe.mu",
+        "--offload-arch=mp_22",
+        "-O2",
+        "-lmusart",
+        "-lmublas",
+        "-o",
+        "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/matrix_probe"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 1.7817233502864838
+    },
+    "runs": {
+      "blas": {
+        "command": [
+          "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/matrix_probe",
+          "blas"
+        ],
+        "returncode": 0,
+        "stdout": "{\"mode\":\"mublas_sgemm\",\"cases\":[{\"m\":3,\"n\":5,\"k\":7,\"max_abs_error\":0,\"passed\":true},{\"m\":16,\"n\":16,\"k\":16,\"max_abs_error\":0,\"passed\":true},{\"m\":31,\"n\":17,\"k\":33,\"max_abs_error\":0,\"passed\":true}]}\n",
+        "stderr": "",
+        "seconds": 0.5212970450520515
+      },
+      "wmma": {
+        "command": [
+          "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/matrix_probe",
+          "wmma"
+        ],
+        "returncode": 0,
+        "stdout": "{\"mode\":\"wmma_fp16_fp32\",\"cases\":[{\"m\":16,\"n\":16,\"k\":16,\"max_abs_error\":0,\"passed\":true},{\"m\":16,\"n\":16,\"k\":16,\"max_abs_error\":0,\"passed\":true},{\"m\":16,\"n\":16,\"k\":16,\"max_abs_error\":0,\"passed\":true}]}\n",
+        "stderr": "",
+        "seconds": 0.520893931388855
+      }
+    }
+  },
+  "memory_probe.mu": {
+    "source_sha256": "a80ac7d342a3f1e567ada1f375542bcc0beb26f21781dce3d6e7ae3df0c97dbf",
+    "build": {
+      "command": [
+        "/usr/local/musa/bin/mcc",
+        "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/memory_probe.mu",
+        "--offload-arch=mp_22",
+        "-O2",
+        "-lmusart",
+        "-o",
+        "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/memory_probe"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.9799657016992569
+    },
+    "runs": {
+      "default": {
+        "command": [
+          "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p1/memory_probe"
+        ],
+        "returncode": 0,
+        "stdout": "{\"copy_cases\":[{\"n\":1,\"offset\":0,\"vectorized\":true,\"passed\":true},{\"n\":1,\"offset\":1,\"vectorized\":false,\"passed\":true},{\"n\":3,\"offset\":0,\"vectorized\":true,\"passed\":true},{\"n\":3,\"offset\":1,\"vectorized\":false,\"passed\":true},{\"n\":4,\"offset\":0,\"vectorized\":true,\"passed\":true},{\"n\":4,\"offset\":1,\"vectorized\":false,\"passed\":true},{\"n\":5,\"offset\":0,\"vectorized\":true,\"passed\":true},{\"n\":5,\"offset\":1,\"vectorized\":false,\"passed\":true},{\"n\":257,\"offset\":0,\"vectorized\":true,\"passed\":true},{\"n\":257,\"offset\":1,\"vectorized\":false,\"passed\":true},{\"n\":1025,\"offset\":0,\"vectorized\":true,\"passed\":true},{\"n\":1025,\"offset\":1,\"vectorized\":false,\"passed\":true}],\"math_constants_and_fmaf\":true,\"function_max_threads\":1024,\"static_shared_bytes\":20,\"occupancy_status\":0,\"active_blocks_256\":24,\"potential_status\":0,\"suggested_block\":1024,\"event_total_ms_20_launches\":0.405413002}\n",
+        "stderr": "",
+        "seconds": 0.513904482126236
+      }
+    }
+  }
+}

@@ -1,0 +1,459 @@
+{
+  "version": 1,
+  "review_date": "2026-12-13",
+  "environment": {
+    "device": "MTT S4000",
+    "architecture": "mp22",
+    "compiler_target": "mp_22",
+    "sdk": "3.1.0",
+    "driver": "2.7.0",
+    "torch": "2.2.0",
+    "torch_musa": "1.3.0+81caf0a"
+  },
+  "usage": "Offline catalogue; not an automatically enabled search configuration.",
+  "pages": [
+    {
+      "id": "musa-broadcasting",
+      "title": "Broadcast from trailing dimensions, not channel-name guesses",
+      "type": "contract",
+      "path": "wiki/contracts/broadcasting.md",
+      "sha256": "947e3e07f53a9b1ae77828c5530e0b4db08a5004dbbd03732d524c33b2b36a46",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch22-broadcast"
+      ],
+      "evidence_files": [
+        "evidence/batch2/semantics_profiler_probe.py",
+        "evidence/batch2/semantics_profiler.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nAlign dimensions from the right: each pair must be equal, one, or absent. A shape (C,) aligns with the last axis; it does not automatically mean the channel axis of NCHW data.\n\nFor x shaped (N,C,H,W), per-channel bias normally needs an explicitly compatible shape such as (1,C,1,1) or (C,1,1), according to the reference. A flat (C,) can fail when C != W, or silently affect the wrong axis when C == W.\n\nIndex broadcast inputs using their aligned sizes/strides, using coordinate zero for dimensions of size one. Equal numel is not sufficient to justify equal indexing or reshaping. Derive the operation's boundary from actual Model.forward and arguments.\n\nCPU and MUSA checks confirmed (2,3,4,5)+(3,1,1), and rejection of (2,3,4,5)+(3,). These examples explain semantics; they do not impose a fixed NCHW layout on all tasks."
+    },
+    {
+      "id": "musa-compiler",
+      "title": "MUSA extension compilation and target selection",
+      "type": "contract",
+      "path": "wiki/contracts/compiler.md",
+      "sha256": "17ea9a9a504774f0d83305224937ec2c507510739dc68db87b1b21d6713e6d26",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_with_extension_smoke_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk31-compiler",
+        "torch13-build",
+        "torch13-utils"
+      ],
+      "evidence_files": [
+        "evidence/verify_musa_wiki_runtime.py",
+        "evidence/wiki_runtime_validation.json",
+        "evidence/wiki_runtime_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, torch_musa 1.3.0+81caf0a.\n\nMCC 3.1.0 documents mp_22 as a target and accepts --offload-arch=mp_22. Follow the benchmark build/submission contract and use MUSA-supported compiler options.\n\nFor torch_musa 1.3.0 MUSAExtension, extra_compile_args uses cxx for host options and mcc for device compiler options; the matching BuildExtension comes from torch_musa.utils.musa_extension. The extension helper supplies include/library paths and target options.\n\nMCC has an explicit CUDA-wrapper mode. Its existence is not evidence that arbitrary CUDA libraries, inline PTX, intrinsics, or architecture assumptions work on MUSA. No editing region is frozen by this page."
+    },
+    {
+      "id": "musa-cpp-dtype-dispatch",
+      "title": "C++ dtype dispatch and operation math aliases",
+      "type": "contract",
+      "path": "wiki/contracts/cpp_dtype_dispatch.md",
+      "sha256": "d64966ad07d9ee4430fc965d34de7ff774f9a9fca229d1031ed0cf6863532c48",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch22-opmath",
+        "torch22-accumulate",
+        "torch22-dispatch"
+      ],
+      "evidence_files": [
+        "evidence/batch2/api_probe.py",
+        "evidence/batch2/api_probe.json",
+        "evidence/batch2/api_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nInclude <ATen/Dispatch.h> and <ATen/OpMathType.h>. AT_DISPATCH_FLOATING_TYPES_AND2(at::ScalarType::Half, at::ScalarType::BFloat16, x.scalar_type(), \"name\", [&] { ... }) defines scalar_t inside the lambda. Choose only the dtypes the operation supports.\n\nInside a device template, use `using math_t = at::opmath_type<scalar_t>;` and explicit conversions into math_t before arithmetic. In these headers, Half and BFloat16 operation math types are float. Storage/output dtype still follows the reference.\n\nat::acc_type<T, flag> is already a type alias, not a struct requiring ::type. Do not append ::type. In this exact header, false selects the CPU accumulation table and true selects the CUDA table; neither flag means MUSA. Do not infer MUSA numerical policy from that boolean. Prefer an explicitly justified accumulation type.\n\nThe attached separate-compilation extension passed 15 affine cases over FP32, FP16 and BF16, including empty tensors and tails. This does not validate every dtype, long reductions or arbitrary mixed-precision transformations."
+    },
+    {
+      "id": "musa-current-stream",
+      "title": "Launch on the current PyTorch MUSA stream",
+      "type": "contract",
+      "path": "wiki/contracts/current_stream.md",
+      "sha256": "a5744f9426b9d94af7319113b913f15bcfa6cf5a69736634c00e5f14ed679429",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_with_extension_smoke_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch13-stream"
+      ],
+      "evidence_files": [
+        "evidence/verify_musa_wiki_runtime.py",
+        "evidence/wiki_runtime_validation.json",
+        "evidence/wiki_runtime_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, torch_musa 1.3.0+81caf0a.\n\nThe torch_musa 1.3.0 interface is c10::musa::getCurrentMUSAStream(DeviceIndex device_index = -1), declared in torch_musa/csrc/core/MUSAStream.h. MUSAStream converts to musaStream_t or exposes stream().\n\nThe current stream can differ from getDefaultMUSAStream after a stream guard or stream change. For a custom operation, obtain the current stream for the input's device and pass it as the fourth launch-configuration argument. Omitting the stream selects default-stream behavior and does not automatically preserve the caller's current-stream dependencies.\n\nThis is an ordering requirement, not a request to synchronize the entire device after each launch. Additional streams require explicit dependency and allocation-lifetime management."
+    },
+    {
+      "id": "musa-device-guard",
+      "title": "Preserve device selection with MUSA guards",
+      "type": "contract",
+      "path": "wiki/contracts/device_guard.md",
+      "sha256": "7c2e29bc1c4578ab7f7c7e396d8e122a1ea3d7960e0b95914790784df09e3937",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_with_extension_smoke_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch13-guard",
+        "torch13-stream"
+      ],
+      "evidence_files": [
+        "evidence/verify_musa_wiki_runtime.py",
+        "evidence/wiki_runtime_validation.json",
+        "evidence/wiki_runtime_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, torch_musa 1.3.0+81caf0a.\n\ntorch_musa/csrc/core/MUSAGuard.h provides c10::musa::MUSAGuard(DeviceIndex) and MUSAGuard(Device), plus optional and stream guard variants. Select the input tensor's device before allocating/launching device work and obtaining its current stream; do not silently assume device 0.\n\nA device guard and a stream guard have distinct roles. MUSAStreamGuard manages both device and stream state and restores the previous state. Directly calling setCurrentMUSAStream changes the current stream of that stream's device, not the host thread's current device.\n\nDo not infer that C++ x.is_musa() exists from Python's x.is_musa attribute. In this installed C++ Tensor API, the following device check compiled and rejected a CPU tensor in the accompanying test (kMUSA is exposed by the headers above):\n\nTORCH_CHECK(x.device().type() == c10::musa::kMUSA, \"expected MUSA tensor\");\n\nMultiple tensor inputs must satisfy the operation's device contract. Guards do not validate dtype, shape or indexing."
+    },
+    {
+      "id": "musa-device-math",
+      "title": "Device constants, FMA types and precision boundaries",
+      "type": "contract",
+      "path": "wiki/contracts/device_math.md",
+      "sha256": "01f1db76a64959d4f128adecbd0822e126ec7db4ce2d8e31344d8553683666a9",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk31-math-constants",
+        "torch22-opmath",
+        "torch22-numerics"
+      ],
+      "evidence_files": [
+        "evidence/batch2/memory_probe.mu",
+        "evidence/batch2/device_probes.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nFor MUSA device code, <math_constants.h> defines MUSART_INF_F and MUSART_NAN_F. Do not assume the CUDA spelling CUDART_INF_F is available. These macros use device bit-conversion intrinsics; this page does not claim ordinary host C++ can evaluate them.\n\nfmaf takes float operands. Convert Half/BFloat16 storage values to float before choosing the float math overload; use the operation's required type for double arithmetic. A suffix or overload change is a numerical decision, not only a compile fix.\n\nFloating-point addition is not associative. Fusion, reassociation and reduced precision can change results, so preserve the benchmark tolerance and validate difficult inputs. Do not enable fast-math or cast FP32 input to FP16 merely because it makes a kernel faster.\n\nThe device probe verified signed infinity, NaN detection, fmaf(2,3,1)==7 and expf(0)==1. It is not a general accuracy characterization of transcendental functions."
+    },
+    {
+      "id": "musa-host-half",
+      "title": "Host compilation of MUSA half types",
+      "type": "contract",
+      "path": "wiki/contracts/host_half.md",
+      "sha256": "1ef810bc85c6ed2f78bf0cc8104c35ce564773a972d6be2e410e00f1b8838864",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_with_extension_smoke_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch13-utils",
+        "torch13-build"
+      ],
+      "evidence_files": [
+        "evidence/verify_musa_wiki_runtime.py",
+        "evidence/wiki_runtime_validation.json",
+        "evidence/wiki_runtime_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, torch_musa 1.3.0+81caf0a.\n\nThe torch_musa 1.3.0 extension documentation identifies a specific build issue: host .cpp code that includes MUSA half types from musa_fp16.h can fail with the ordinary C++ compiler because the required compiler macros differ from CUDA.\n\nIts documented solution is the force_mcc sentinel in extra_compile_args['cxx']; BuildExtension removes that sentinel and compiles the host source using MCC. This is a torch_musa extension-helper option, not a generic g++ or MCC command-line flag.\n\nApply only when the build path uses that helper and the host source actually needs these types. It does not justify deleting half support, changing tensor dtype, or altering the benchmark build contract. Device arithmetic support must still be checked independently."
+    },
+    {
+      "id": "musa-launch-errors",
+      "title": "Distinguish MUSA launch errors from asynchronous execution errors",
+      "type": "contract",
+      "path": "wiki/contracts/launch_errors.md",
+      "sha256": "906f6f2a1807f6744aff81c1c2582c3a1d8d509bb12d296f9d07142bda037704",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_with_extension_smoke_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk31-runtime"
+      ],
+      "evidence_files": [
+        "evidence/verify_musa_wiki_runtime.py",
+        "evidence/wiki_runtime_validation.json",
+        "evidence/wiki_runtime_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, torch_musa 1.3.0+81caf0a.\n\nmusaGetLastError reads the last runtime error on the calling host thread and resets it to musaSuccess. musaPeekAtLastError reads without resetting. Check errors instead of clearing them merely to continue.\n\nKernel execution is asynchronous. A successful launch-error check is not proof that the kernel finished correctly. musaStreamSynchronize waits for prior work on the specified stream and can report execution errors. Keep synchronization required for diagnostics/evaluation separate from unnecessary synchronization in the optimized operation.\n\nCorrectness requires checking computed outputs as well as runtime status. None of these calls validates numerical results."
+    },
+    {
+      "id": "musa-separate-compilation",
+      "title": "Separate host binding, device launch and C++ linkage",
+      "type": "contract",
+      "path": "wiki/contracts/separate_compilation.md",
+      "sha256": "b8cdb95d521ab778fd904f0bbcc20824377c9b5f04a9705d721a6aee4e5050ef",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk31-compiler",
+        "torch13-build"
+      ],
+      "evidence_files": [
+        "evidence/batch2/api_probe.py",
+        "evidence/batch2/api_probe.json",
+        "evidence/batch2/api_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nWith the benchmark's ordinary build, candidate_binding.cpp is compiled as host C++ and candidate_device.mu by MCC. Put __global__ definitions and <<<grid, block, shared_bytes, stream>>> launch expressions in the .mu translation unit. A host .cpp can call an ordinary wrapper declared there; ordinary g++ does not parse kernel-launch syntax.\n\nThe wrapper declaration and definition must agree on name, namespace, parameter types and linkage. Do not declare extern \"C\" on one side only; do not hide the cross-file definition with static or an anonymous namespace. Bind the exported wrapper with PYBIND11_MODULE(TORCH_EXTENSION_NAME, ...).\n\nThe attached test compiles the binding with c++ and the device implementation with MCC, links one extension, and executes it. force_mcc is a separate supported host-build option, not a reason to silently change the benchmark build contract. All candidate code remains editable."
+    },
+    {
+      "id": "musa-strides-views",
+      "title": "Views, zero strides and contiguous-copy costs",
+      "type": "contract",
+      "path": "wiki/contracts/strides_views.md",
+      "sha256": "35cfe73dd1a43ec4b6d741926c18f59423a294c735cfa480cdbdea90c0784700",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch22-views",
+        "torch22-expand",
+        "torch22-dataptr"
+      ],
+      "evidence_files": [
+        "evidence/batch2/semantics_profiler_probe.py",
+        "evidence/batch2/semantics_profiler.json",
+        "evidence/batch2/memory_probe.mu",
+        "evidence/batch2/device_probes.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nA tensor view can share storage without retaining contiguous layout. transpose/permute change index-to-address mapping; expand can use stride zero without copying repeated values. Tensor rank, sizes, strides and dtype together determine device addressing.\n\nUse stride-aware indexing when views are supported, or explicitly materialize a contiguous tensor when the benchmark contract allows it. Include that copy in runtime measurements. Do not reinterpret a non-contiguous tensor as flat contiguous data just because numel matches.\n\nA tensor's data_ptr points to its first logical element. Do not add storage_offset again when indexing from that pointer. Subviews may also change alignment even when they are contiguous.\n\nCPU/MUSA tests checked a transpose with stride (60,1,5,20) and an expanded tensor with stride (0,1,0,0). The vector-copy probe separately checks an offset pointer. These are examples, not universal stride values."
+    },
+    {
+      "id": "musa-device-resources",
+      "title": "MUSA device and kernel resource limits",
+      "type": "hardware",
+      "path": "wiki/hardware/device_resources.md",
+      "sha256": "661e8a9fca21e47f5adbddde2571e49d6ceb7f2af4ca36462f14d6fab0aed7d4",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_runtime_observed",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk31-types",
+        "sdk31-runtime",
+        "s4000-runtime-observation"
+      ],
+      "evidence_files": [
+        "evidence/musa_wiki_probe.mu",
+        "evidence/wiki_probe_result.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, torch_musa 1.3.0+81caf0a.\n\nRead device limits using musaGetDeviceProperties and inspect per-kernel resource attributes before choosing launch geometry. A legal device-level thread count does not guarantee that a kernel's register/shared-memory requirements fit.\n\nIn the recorded S4000 / SDK 3.1.0 environment, the runtime reported maxThreadsPerBlock=1024 and sharedMemPerBlock=73728 bytes (72 KiB). These are version-scoped observations, not tuning targets or guarantees for other devices. A 256-thread shared-memory reduction compiled and ran in the accompanying check.\n\nThis corpus makes no recommendation based on warpSize, shuffle width, memory bus width, register-count interpretation, or maximum resident blocks. Those interpretations remain unresolved."
+    },
+    {
+      "id": "musa-occupancy-events",
+      "title": "Query occupancy and measure with MUSA events",
+      "type": "hardware",
+      "path": "wiki/hardware/occupancy_events.md",
+      "sha256": "4410d0f429713e06ae27e3dfa0b31d75effc13bdf1659987999d1f1da3002339",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk31-occupancy",
+        "sdk31-events",
+        "sdk31-types"
+      ],
+      "evidence_files": [
+        "evidence/batch2/memory_probe.mu",
+        "evidence/batch2/device_probes.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nmusaFuncGetAttributes reports per-kernel resource information. musaOccupancyMaxActiveBlocksPerMultiprocessor accepts the actual kernel, block size and dynamic shared bytes. musaOccupancyMaxPotentialBlockSize gives an occupancy-oriented suggestion, not a measured best launch configuration.\n\nBoth occupancy queries returned success for the attached copy kernel on S4000. Their returned values are specific to that compiled kernel and stack; do not store its suggested block size as a universal default.\n\nFor device elapsed time, record start and stop MUSA events on the stream containing the measured launches, synchronize the stop event, then call musaEventElapsedTime (milliseconds). Warm up first, repeat measurements, and decide explicitly whether allocation/copies belong to the benchmark scope.\n\nThe event test recorded 20 launches and obtained a positive interval. That interval is a timing API check, not a benchmark result or proof of optimal occupancy. Retain the official evaluator for reported speedup."
+    },
+    {
+      "id": "musa-profiler-trace",
+      "title": "Capture MUSA kernel activity with torch_musa.profiler",
+      "type": "hardware",
+      "path": "wiki/hardware/profiler_trace.md",
+      "sha256": "e1b13f3d696e7046f17cdc0b9c2f46eb12d1c11d4cb56090f4ffa4dd92a9c118",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch13-profiler"
+      ],
+      "evidence_files": [
+        "evidence/batch2/semantics_profiler_probe.py",
+        "evidence/batch2/semantics_profiler.json",
+        "evidence/batch2/profiler_trace.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nUse the installed MUSA profiler module explicitly:\n\n```python\nimport torch\nimport torch_musa\nfrom torch_musa.profiler import profile, ProfilerActivity\nwith profile(activities=[ProfilerActivity.CPU, ProfilerActivity.MUSA],\n             record_shapes=True) as p:\n    output = operation()\n    torch.musa.synchronize()\np.export_chrome_trace(\"trace.json\")\n```\n\nIn the attached test, supported_activities() reported only CPU, but explicit MUSA activity still produced a kernel event, musa_runtime events and nonzero MUSA time for aten::add. Validate actual trace contents rather than inferring support only from that capability set.\n\nUse the trace to inspect kernel count, copies, synchronization and expensive operators. Profiling perturbs timing, so benchmark without instrumentation. This test did not collect bandwidth, occupancy, cache-miss or instruction-level counters; do not pretend those metrics are available merely because a trace exists."
+    },
+    {
+      "id": "musa-block-synchronization",
+      "title": "Block synchronization and shared-memory communication",
+      "type": "kernel",
+      "path": "wiki/operators/block_synchronization.md",
+      "sha256": "9ddc8c0f9b2af2027c006f5586ef6f430dc84ec0bf50102edb0ba1c88c91982f",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check_with_extension_smoke_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk43-block-sync"
+      ],
+      "evidence_files": [
+        "evidence/musa_wiki_probe.mu",
+        "evidence/wiki_probe_result.json",
+        "evidence/verify_musa_wiki_runtime.py",
+        "evidence/wiki_runtime_validation.json",
+        "evidence/wiki_runtime_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, torch_musa 1.3.0+81caf0a.\n\n__syncthreads() coordinates threads within a block and makes preceding global/shared-memory accesses visible as described by the vendor's block-synchronization documentation. If a barrier is inside conditional control flow, participation must be consistent across the block; divergent participation can hang or produce unintended behavior.\n\nFor shared-memory producer/consumer code, place synchronization according to the dependency: producers finish before consumers read, and consumers finish before storage is overwritten. A block barrier does not coordinate independent blocks.\n\nOnly these block-synchronization semantics are admitted from SDK 4.3.x documentation. No shuffle or warp-mask rule is inferred. Integer and FP32 reductions using full-block barriers were checked on SDK 3.1.0; this does not validate arbitrary barriers or kernels."
+    },
+    {
+      "id": "musa-mublas-gemm",
+      "title": "muBLAS SGEMM with explicit layout and stream",
+      "type": "kernel",
+      "path": "wiki/operators/mublas_gemm.md",
+      "sha256": "db3d2f3a2caac5c64c5ed2e83f89b9e2317fa50a0a37aa8a0e4a3f899fe1421b",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk31-mublas-gemm",
+        "sdk31-mublas-handle"
+      ],
+      "evidence_files": [
+        "evidence/batch2/matrix_probe.mu",
+        "evidence/batch2/device_probes.json",
+        "evidence/review/review_matrix.mu",
+        "evidence/review/matrix_cases.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nThe installed muBLAS exposes mublasCreate, mublasSetStream, mublasSetPointerMode and mublasSgemm through <mublas.h>; link with -lmublas. Set the handle stream to the current operation stream and choose pointer mode consistently with alpha/beta storage. Check every return status.\n\nFor contiguous row-major A[M,K], B[K,N], C[M,N], this tested mapping computes C=A*B without materializing transposes:\n\n`mublasSgemm(h,MUBLAS_OP_N,MUBLAS_OP_N,N,M,K,&alpha,B,N,A,K,&beta,C,N)`\n\nIt uses C^T=B^T*A^T and alpha=1,beta=0 in host pointer mode. Three tests, including rectangular shapes (3,5,7) and (31,17,33), matched the CPU calculation. Arbitrary strides, transposed inputs, batched GEMM, other precisions and handle sharing need separate treatment.\n\nThis is a reusable library route only when the benchmark permits it. Do not create/destroy a handle in every timed call without accounting for its cost. No speedup over the task baseline is claimed here.\n\nIndependent review added 15 SGEMM cases (5 shapes x 3 input patterns), using non-dyadic inputs and FP64 reference accumulation. All passed atol=2e-5, rtol=2e-4; maximum absolute error was approximately 5.02e-7. These are test tolerances, not permission to change benchmark tolerances."
+    },
+    {
+      "id": "musa-reduction-contract",
+      "title": "Reduction axes, output shape and dtype",
+      "type": "kernel",
+      "path": "wiki/operators/reduction_contract.md",
+      "sha256": "4e2f1e2d26370d744342a03a9d4d4c2a279254489034d581f98cb7ea2fe97f29",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch22-sum",
+        "torch22-numerics"
+      ],
+      "evidence_files": [
+        "evidence/batch2/semantics_profiler_probe.py",
+        "evidence/batch2/semantics_profiler.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nResolve all reduction axes and keepdim from the reference before writing a kernel. keepdim retains reduced axes with size one; otherwise those axes disappear. Do not assume the output has the input shape or dtype.\n\nIn the tested stack, torch.sum on int32 input without an explicit dtype returned int64. An explicit sum dtype casts the input before reduction. Match that contract separately from the internal accumulation type.\n\nFor tails, the identity depends on the operation: zero for sum, one for product, and appropriate extrema for min/max. NaN handling and tie/index rules require the reference's semantics. Never reuse sum's zero-filled tail blindly for another reduction.\n\nCPU and MUSA tests reduced shape (2,3,4,5) over axes (1,3) with keepdim=True to (2,1,4,1), and checked int32 sum promotion. Floating accumulation order and long-reduction error still require candidate-level tests."
+    },
+    {
+      "id": "musa-reduction-tails",
+      "title": "Safe tails for a shared-memory sum reduction",
+      "type": "kernel",
+      "path": "wiki/operators/reduction_tails.md",
+      "sha256": "9188b2f995f7a8878ba76c5be3e043cf197a319012ed416fe76b42170603af48",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "derived_and_bounded_device_check_with_extension_smoke_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk43-block-sync"
+      ],
+      "evidence_files": [
+        "evidence/musa_wiki_probe.mu",
+        "evidence/wiki_probe_result.json",
+        "evidence/verify_musa_wiki_runtime.py",
+        "evidence/wiki_runtime_validation.json",
+        "evidence/wiki_runtime_build.log",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, torch_musa 1.3.0+81caf0a.\n\nDerived implementation pattern for sum: threads without a valid input element load the additive identity zero into their shared-memory slot, while all block threads still participate in required barriers. Guard each global-memory access, not only the final store.\n\nIf a later block-wide barrier is required, an out-of-range thread must not independently skip that collective. The exact control flow must be reviewed; this is not a ban on all early returns.\n\nA 256-thread integer sum was checked for lengths 1,31,32,33,127,128,129,255,256,257,513,1025 on S4000/SDK 3.1.0. A separate FP32 row-sum extension passed 14 small cases, including empty sizes and tails, on a nondefault PyTorch stream (atol=2e-5, rtol=1e-5). Other block sizes, long reductions and other dtypes were not tested. Zero is not a universal identity for max/min/product. This pattern does not require a fixed block size in generated kernels."
+    },
+    {
+      "id": "musa-softmax-numerics",
+      "title": "Stable finite-input softmax and non-finite cases",
+      "type": "kernel",
+      "path": "wiki/operators/softmax_numerics.md",
+      "sha256": "6487331428f696863d520bc32a57e9df6dc6bcfabc5be2466355e6a05d0dfd5c",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch22-softmax",
+        "torch22-numerics",
+        "sdk31-math-constants"
+      ],
+      "evidence_files": [
+        "evidence/batch2/semantics_profiler_probe.py",
+        "evidence/batch2/semantics_profiler.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nFor finite inputs, a usual stable softmax computes m=max(x), e=exp(x-m), then e/sum(e) along the specified axis. Preserve the axis and output dtype. For low-precision storage, justify the accumulation type explicitly.\n\nSubtracting the maximum avoids overflow for large finite values. It does not resolve every non-finite case: for a row of only -inf, x-max(x) contains NaN. The tested CPU and MUSA references return NaNs for [-inf,-inf]. Replacing these with zeros changes the reference behavior.\n\nThe attached checks compare reference outputs for [1000,1001,999] and the all-negative-infinity case on CPU/MUSA. They do not constitute a verified custom softmax implementation or cover every NaN/+inf combination. Validate masked, zero-length and extreme rows as required by the actual task."
+    },
+    {
+      "id": "musa-vector-load-tails",
+      "title": "Vector loads require pointer alignment and scalar tails",
+      "type": "kernel",
+      "path": "wiki/operators/vector_load_tails.md",
+      "sha256": "4911d1a7d889a01581a6794b38cdd3f715ba8bbddef16c582a832b73688888a9",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "torch22-views",
+        "torch22-expand"
+      ],
+      "evidence_files": [
+        "evidence/batch2/memory_probe.mu",
+        "evidence/batch2/device_probes.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nA float4 access covers four float elements. Before using it, check actual pointer alignment and that all four elements are valid. Alignment of the underlying allocation alone is insufficient: a contiguous subview can start at an offset address.\n\nThe attached copy test chooses the vector path only when input and output addresses satisfy alignof(float4). It handles floor(n/4) complete packs and copies the remaining elements scalarly; an offset by one float selects the scalar path.\n\nAll 12 cases passed: lengths 1,3,4,5,257,1025 with aligned and one-float-offset pointers. This supports that bounded pattern, not arbitrary reinterpret casts or a speedup claim. Expanded zero-stride and non-contiguous tensors need different indexing.\n\nCoalescing, wider accesses and fewer instructions are optimization hypotheses. Compare end-to-end timings after proving equal outputs; wider loads are not automatically faster."
+    },
+    {
+      "id": "musa-wmma-mp22",
+      "title": "A verified WMMA entry point on S4000 / mp_22",
+      "type": "kernel",
+      "path": "wiki/operators/wmma_mp22.md",
+      "sha256": "641b545aaaf01afdb5a06dc7d9b406c7447d75d0e5bd46b8a313e6a3a7b2956f",
+      "status": "draft",
+      "content_review": "verified_within_documented_scope",
+      "verification": "source_verified_and_bounded_device_check",
+      "optimization_validation": "not_measured",
+      "sources": [
+        "sdk31-mma",
+        "sdk31-sqmma-gate"
+      ],
+      "evidence_files": [
+        "evidence/batch2/matrix_probe.mu",
+        "evidence/batch2/device_probes.json",
+        "evidence/batch2/matrix_device.s",
+        "evidence/batch2/mma_assembly.json",
+        "evidence/review/review_matrix.mu",
+        "evidence/review/matrix_cases.json",
+        "evidence/review/review_results.json"
+      ],
+      "content": "Scope: MTT S4000 / mp_22, MUSA SDK 3.1.0, PyTorch 2.2.0, torch_musa 1.3.0+81caf0a.\n\nUse the public <mma.h> header and namespace mtmusa::wmma in this SDK. The attached device test uses fragment<matrix_a,16,16,16,__half,row_major>, the analogous matrix_b fragment, and fragment<accumulator,16,16,16,float>.\n\nThe tested sequence is fill_fragment(acc,0), load_matrix_sync(a,A,16), load_matrix_sync(b,B,16), mma_sync(acc,a,b,acc), then store_matrix_sync(C,acc,16,mem_row_major). A single 32-thread block and device allocations from musaMalloc passed three finite-input 16x16 tile cases with FP16 inputs and FP32 outputs. MCC's generated device assembly contains MMA.161616.\n\nThis verifies that exact entry point and configuration; it does not establish a general warp-size rule, all layouts, arbitrary leading dimensions, edge tiles, sustained throughput or that FP32 references may be downcast. Full matrices require validated tiling and tail handling.\n\nDo not substitute SQMMA based on its name: the installed crt/sqmma.h gates its device interface at architecture >=310, while this target is mp_22. A header's presence alone does not prove device support.\n\nIndependent review added 3 non-dyadic input patterns at the same tile/block configuration. Expected values used the actual quantized FP16 inputs and FP64 accumulation; maximum absolute error was approximately 5.96e-8. This does not preserve the semantics of an original FP32 matmul by itself."
+    }
+  ]
+}

@@ -27,8 +27,8 @@ local = ["transformers>=4.45", "accelerate>=0.30"]
 test = ["pytest>=7"]
 
 [project.urls]
-Repository = "https://github.com/fqh220318/KernelWeaver_MUSA"
-Issues = "https://github.com/fqh220318/KernelWeaver_MUSA/issues"
+Repository = "https://github.com/yijiaduan111/PK-MUSA"
+Issues = "https://github.com/yijiaduan111/PK-MUSA/issues"
 Upstream = "https://github.com/yijiaduan111/KernelWeaver"
 
 [project.scripts]

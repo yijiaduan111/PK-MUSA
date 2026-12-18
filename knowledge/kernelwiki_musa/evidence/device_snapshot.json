@@ -1,0 +1,121 @@
+{
+  "observed_at_utc": "2026-12-13T14:03:48.534593+00:00",
+  "method": "musaGetDeviceProperties; host-only program, no kernel launch",
+  "device": {
+    "name": "MTT S4000",
+    "major": 2,
+    "minor": 2,
+    "totalGlobalMem": 51444887552,
+    "warpSize": 128,
+    "multiProcessorCount": 56,
+    "maxThreadsPerBlock": 1024,
+    "maxThreadsDim": [
+      1024,
+      1024,
+      1024
+    ],
+    "maxGridSize": [
+      2147483647,
+      2147483647,
+      2147483647
+    ],
+    "sharedMemPerBlock": 73728,
+    "sharedMemPerBlockOptin": 73728,
+    "sharedMemPerMultiprocessor": 73728,
+    "regsPerBlock": 262144,
+    "regsPerMultiprocessor": 131072,
+    "maxThreadsPerMultiProcessor": 6144,
+    "maxBlocksPerMultiProcessor": 1024,
+    "l2CacheSize": 25165824,
+    "clockRate": 1689992,
+    "memoryClockRate": 8012000,
+    "memoryBusWidth": 256
+  },
+  "sdk_version": {
+    "musa_toolkits": {
+      "version": "3.1.0",
+      "git branch": "kuae1.3.0_musa3.1.0",
+      "git tag": "No tag",
+      "commit id": "38fe8761d291e32cad642435d9f84c97e4a37bba",
+      "commit date": "2024-09-05 19:33:56 +0800"
+    },
+    "mcc": {
+      "version": "3.1.0",
+      "git branch": "kuae1.3.0_musa3.1.0",
+      "git tag": "No tag",
+      "commit id": "baf70da0ba9f1a95a844726d8b2c28a1365b886a",
+      "commit date": "2024-10-08 16:20:58 +0800"
+    },
+    "muPP": {
+      "version": "1.7.0",
+      "build archs": "21;22",
+      "git branch": "kuae1.3.0_musa3.1.0_muPP1.7.0",
+      "git tag": "20241024_develop",
+      "commit id": "f0e7e1c596943e2fe98e14ff096e3c2f2c877247",
+      "commit date": "2024-08-23 10:42:21 +0800"
+    },
+    "mublas": {
+      "version": "1.6.0",
+      "build archs": "21,22",
+      "git branch": "kuae1.3.0_musa3.1.0_mublas1.6.0",
+      "git tag": "No tag",
+      "commit id": "7bd80754907ffe182da297f54737c74f6e4d4e09",
+      "commit date": "2024-09-30 11:42:09 +0800"
+    },
+    "mufft": {
+      "version": "1.6.0",
+      "build archs": "21;22",
+      "git branch": "kuae1.3.0_musa3.1.0_muFFT1.6.0",
+      "git tag": "No tag",
+      "commit id": "a4790e6ac030a68fb033928c54b2d5044d33cf9e",
+      "commit date": "2024-08-23 10:33:45 +0800"
+    },
+    "murand": {
+      "version": "1.0.0",
+      "build archs": "21;22",
+      "git branch": "kuae1.3.0_musa3.1.0_muRand1.0.0",
+      "git tag": "20241024_develop",
+      "commit id": "bc218b10bf4ab6454fe03816297478391ee6d503",
+      "commit date": "2024-05-17 15:37:47 +0800"
+    },
+    "musa_runtime": {
+      "version": "3.1.0",
+      "git branch": "kuae1.3.0_musa3.1.0",
+      "git tag": "No tag",
+      "commit id": "7b1fcc028ea2604d0571afb18b3662c25edd1512",
+      "commit date": "2024-10-24 06:47:08 +0000"
+    },
+    "musify": {
+      "version": "1.0.0",
+      "git branch": "kuae1.3.0_musa3.1.0_musify1.0.0",
+      "commit id": "d0720f523c8744a882484be081133054ebd9012f",
+      "commit date": "2024-08-23 11:19:27 +0800"
+    },
+    "musolver": {
+      "version": "1.0.0",
+      "build archs": "21,22",
+      "git branch": "kuae1.3.0_musa3.1.0_musolver1.0.0",
+      "git tag": "No tag",
+      "commit id": "65e4a393fa32b27068a993d8bf080645dd16f534",
+      "commit date": "2024-08-29 10:20:23 +0800"
+    },
+    "musparse": {
+      "version": "1.1.0",
+      "build archs": "21,22",
+      "git branch": "kuae1.3.0_musa3.1.0_musparse1.1.0",
+      "git tag": "20240909_develop",
+      "commit id": "73a84b13534251f7d0ea4d832c9f11839914c59a",
+      "commit date": "2024-08-23 10:32:58 +0800"
+    }
+  },
+  "compile_command": [
+    "g++",
+    "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p0/query_device.cpp",
+    "-I/usr/local/musa/include",
+    "-L/usr/local/musa/lib",
+    "-Wl,-rpath,/usr/local/musa/lib",
+    "-lmusart",
+    "-o",
+    "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-p0/query_device"
+  ]
+}

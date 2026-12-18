@@ -67,6 +67,9 @@ class TaskSpec:
     musa_contract: MusaTaskContract | None = None
     # Optimization edit policy; independent of benchmark submission requirements.
     candidate_edit_mode: str = "anchors"
+    # Optional strategy priors produced before search; never an edit policy.
+    strategy_portfolio: Any | None = None
+    phase_transition: dict[str, Any] | None = None
 
     @property
     def allows_full_source(self) -> bool:

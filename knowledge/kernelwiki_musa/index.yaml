@@ -1,0 +1,22 @@
+version: 1
+name: MUSA source-verified knowledge
+knowledge_scope: version_scoped_vendor
+backend: musa
+architectures:
+- mp22
+environment:
+  device: MTT S4000
+  architecture: mp22
+  compiler_target: mp_22
+  sdk: 3.1.0
+  driver: 2.7.0
+  torch: 2.2.0
+  torch_musa: 1.3.0+81caf0a
+policy:
+  max_entries: 3
+  max_body_chars: 1800
+  global_constraints:
+  - Preserve the reference semantics and benchmark submission contract.
+  - All implementation code remains editable; knowledge pages are not frozen scaffolds.
+  - Resource limits are not optimal tuning parameters. Validate the current candidate.
+review_date: '2026-12-13'

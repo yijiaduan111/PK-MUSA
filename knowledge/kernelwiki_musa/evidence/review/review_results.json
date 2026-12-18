@@ -1,0 +1,355 @@
+{
+  "source_pages": [
+    {
+      "id": "s4000-runtime-observation",
+      "sha256": "df3156608166260b9b7c60b9ce52f0425269568915b84c1ddd4b013fd6260e06",
+      "passed": true
+    },
+    {
+      "id": "sdk31-compiler",
+      "sha256": "3146505daa93952bc27f338c84d73d04772ab7eceb3dce0374266a45144be46c",
+      "passed": true
+    },
+    {
+      "id": "sdk31-events",
+      "sha256": "18527b04df31d70708b7d445c81138a679f30c6e30cb1abb5007596f8ec7d0b0",
+      "passed": true
+    },
+    {
+      "id": "sdk31-math-constants",
+      "sha256": "95eadc9a7dc4368b1a76b2a4171d86063fb32bd68dc50103486caa40d4cde137",
+      "passed": true
+    },
+    {
+      "id": "sdk31-mma",
+      "sha256": "70d253c8eb409d67ab7595128c84dc5654db2528599089aa43c99ac27ce37721",
+      "passed": true
+    },
+    {
+      "id": "sdk31-mublas-gemm",
+      "sha256": "5237e5279ee17bec81be549f3718f45ca3690db88020ce90e6f3781f2529a4a8",
+      "passed": true
+    },
+    {
+      "id": "sdk31-mublas-handle",
+      "sha256": "a2822fe08f0e4d622d1ee33eefd1b807f5a0251382be0d93ec0f6ae00eeae39e",
+      "passed": true
+    },
+    {
+      "id": "sdk31-occupancy",
+      "sha256": "66238a4275644af4b4af4a45b5fce7e920a731730428b56d950e1c89e0ba9a43",
+      "passed": true
+    },
+    {
+      "id": "sdk31-runtime",
+      "sha256": "18527b04df31d70708b7d445c81138a679f30c6e30cb1abb5007596f8ec7d0b0",
+      "passed": true
+    },
+    {
+      "id": "sdk31-sqmma-gate",
+      "sha256": "ff43d601bada3e34f720f5e1e322b3e80df1d04b25d4b6ad9e71c30f7837c318",
+      "passed": true
+    },
+    {
+      "id": "sdk31-types",
+      "sha256": "afcc402382415b742c4e02edf6496b5cf8853ba95efac23376173ffc80662641",
+      "passed": true
+    },
+    {
+      "id": "sdk43-block-sync",
+      "sha256": "ff932a65951ebbcd1ad584e1a34d2a57cf5a7c1c29f3219205afddf7089421b2",
+      "passed": true
+    },
+    {
+      "id": "torch13-build",
+      "sha256": "10827ea4d421ca92b9b4ec5d45e71888fd6bfaad51060e091e7b1c08376465c6",
+      "passed": true
+    },
+    {
+      "id": "torch13-guard",
+      "sha256": "ceb5d953710130ff1935a491277ac2c725dc37c0c146e57eec9db8648b6dd046",
+      "passed": true
+    },
+    {
+      "id": "torch13-profiler",
+      "sha256": "359c4da0b32928c00c0d1d8b6b9296619ca7519079bbaae915bfb252d3e2dc02",
+      "passed": true
+    },
+    {
+      "id": "torch13-stream",
+      "sha256": "d27f7d1de8a68e2830050fd37cae69d22788a6dc981e9922f501d741abc37a51",
+      "passed": true
+    },
+    {
+      "id": "torch13-utils",
+      "sha256": "2345e0bd5cb927fb598df0b78aff3f4f62464db3e09556f954bbeae06efc2b14",
+      "passed": true
+    },
+    {
+      "id": "torch22-accumulate",
+      "sha256": "c695b62d636f8d05d0cfa2998ce055ea14c4382c523caf2a59c7899cbdd132d3",
+      "passed": true
+    },
+    {
+      "id": "torch22-broadcast",
+      "sha256": "e9825eb3086962b6a65ccab1ed4adc6f15fafbc4f9567d9f0095a8ae64faddd2",
+      "passed": true
+    },
+    {
+      "id": "torch22-dataptr",
+      "sha256": "c1599adb14bd314186521ffe95ccd04e731cfbc5bb1ebd75ef7bf0fb0f3e3c35",
+      "passed": true
+    },
+    {
+      "id": "torch22-dispatch",
+      "sha256": "1729f778cdcfad86a6bffaa36ac83e5eb6afd1ed02b76dd98faebbdfe332b519",
+      "passed": true
+    },
+    {
+      "id": "torch22-expand",
+      "sha256": "3242bb764cca85b9419bcf007259be47f9233182823df6646416e44a0f064183",
+      "passed": true
+    },
+    {
+      "id": "torch22-numerics",
+      "sha256": "4ab241bf07e6a481dbcca0ea87ff45b3da7fb464888020c585ec64e708416c83",
+      "passed": true
+    },
+    {
+      "id": "torch22-opmath",
+      "sha256": "2bb5414051c8396b08bc71947d9b141502a34a6c154bf8fb5c04155179ee48ee",
+      "passed": true
+    },
+    {
+      "id": "torch22-softmax",
+      "sha256": "d6ffe10a874e60b477f8e9b82353fede70457e370e31fe54be37ba9169d8f954",
+      "passed": true
+    },
+    {
+      "id": "torch22-sum",
+      "sha256": "7a9d5a0d2ae2bacc0eed67cbebf15d015d40d67eb59e6b5e15c2d41cf3cfa17d",
+      "passed": true
+    },
+    {
+      "id": "torch22-views",
+      "sha256": "2ba65ea4a5e3cce8144c2557c4d9d0aa04c888e511ce9846e03cbdfe7df8bfeb",
+      "passed": true
+    }
+  ],
+  "current_installed_files": [
+    {
+      "path": "/usr/local/musa/include/math_constants.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/math_functions.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/musa_runtime.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/musa_runtime_api.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/mma.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/crt/mma.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/sqmma.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/crt/sqmma.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/mublas.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/internal/mublas-functions.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/internal/mublas-auxiliary.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/internal/mublas-types.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/internal/mublas-version.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/musa_occupancy.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/include/musa_profiler_api.h",
+      "passed": true
+    },
+    {
+      "path": "/usr/local/musa/version.json",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/ATen/AccumulateType.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/ATen/OpMathType.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/ATen/Dispatch.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/c10/core/DeviceType.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/c10/util/Half.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/csrc/core/MUSAStream.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/csrc/core/MUSAGuard.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/csrc/aten/musa/MUSAContext.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/profiler/__init__.py",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/profiler/profiler.py",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/csrc/core/MUSAStream.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/csrc/core/MUSAGuard.h",
+      "passed": true
+    },
+    {
+      "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/utils/musa_extension.py",
+      "passed": true
+    }
+  ],
+  "input_corpus_sha256": "eafca12f651828154ef037a01e9ded8ac93dee32baa19e56e939f93097d900de",
+  "environment": {
+    "torch": "2.2.0",
+    "torch_musa": "1.3.0+81caf0a",
+    "device": "MTT S4000",
+    "sdk": {
+      "musa_toolkits": {
+        "version": "3.1.0",
+        "git branch": "kuae1.3.0_musa3.1.0",
+        "git tag": "No tag",
+        "commit id": "38fe8761d291e32cad642435d9f84c97e4a37bba",
+        "commit date": "2024-09-05 19:33:56 +0800"
+      },
+      "mcc": {
+        "version": "3.1.0",
+        "git branch": "kuae1.3.0_musa3.1.0",
+        "git tag": "No tag",
+        "commit id": "baf70da0ba9f1a95a844726d8b2c28a1365b886a",
+        "commit date": "2024-10-08 16:20:58 +0800"
+      },
+      "muPP": {
+        "version": "1.7.0",
+        "build archs": "21;22",
+        "git branch": "kuae1.3.0_musa3.1.0_muPP1.7.0",
+        "git tag": "20241024_develop",
+        "commit id": "f0e7e1c596943e2fe98e14ff096e3c2f2c877247",
+        "commit date": "2024-08-23 10:42:21 +0800"
+      },
+      "mublas": {
+        "version": "1.6.0",
+        "build archs": "21,22",
+        "git branch": "kuae1.3.0_musa3.1.0_mublas1.6.0",
+        "git tag": "No tag",
+        "commit id": "7bd80754907ffe182da297f54737c74f6e4d4e09",
+        "commit date": "2024-09-30 11:42:09 +0800"
+      },
+      "mufft": {
+        "version": "1.6.0",
+        "build archs": "21;22",
+        "git branch": "kuae1.3.0_musa3.1.0_muFFT1.6.0",
+        "git tag": "No tag",
+        "commit id": "a4790e6ac030a68fb033928c54b2d5044d33cf9e",
+        "commit date": "2024-08-23 10:33:45 +0800"
+      },
+      "murand": {
+        "version": "1.0.0",
+        "build archs": "21;22",
+        "git branch": "kuae1.3.0_musa3.1.0_muRand1.0.0",
+        "git tag": "20241024_develop",
+        "commit id": "bc218b10bf4ab6454fe03816297478391ee6d503",
+        "commit date": "2024-05-17 15:37:47 +0800"
+      },
+      "musa_runtime": {
+        "version": "3.1.0",
+        "git branch": "kuae1.3.0_musa3.1.0",
+        "git tag": "No tag",
+        "commit id": "7b1fcc028ea2604d0571afb18b3662c25edd1512",
+        "commit date": "2024-10-24 06:47:08 +0000"
+      },
+      "musify": {
+        "version": "1.0.0",
+        "git branch": "kuae1.3.0_musa3.1.0_musify1.0.0",
+        "commit id": "d0720f523c8744a882484be081133054ebd9012f",
+        "commit date": "2024-08-23 11:19:27 +0800"
+      },
+      "musolver": {
+        "version": "1.0.0",
+        "build archs": "21,22",
+        "git branch": "kuae1.3.0_musa3.1.0_musolver1.0.0",
+        "git tag": "No tag",
+        "commit id": "65e4a393fa32b27068a993d8bf080645dd16f534",
+        "commit date": "2024-08-29 10:20:23 +0800"
+      },
+      "musparse": {
+        "version": "1.1.0",
+        "build archs": "21,22",
+        "git branch": "kuae1.3.0_musa3.1.0_musparse1.1.0",
+        "git tag": "20240909_develop",
+        "commit id": "73a84b13534251f7d0ea4d832c9f11839914c59a",
+        "commit date": "2024-08-23 10:32:58 +0800"
+      }
+    }
+  },
+  "started_at": "2026-12-13T14:53:11Z",
+  "script_sha256": "f239ad30c00c67b3a453288d039382b9d4198aabfb528a1d38cadc5725d3203f",
+  "api_source_sha256": "ea8ee3cd918af4cd526379a3a57b6a97c286af87a7f8207cc5f655ecac258ef2",
+  "semantics_source_sha256": "587927119c9a6370d91a458050a554539502e2bf032086cd97bca7a7d4974ba3",
+  "runtime_source_sha256": "ec0c287eef7b0e1af00484410feb0ca0c2627d0231f9af7d0f99479ef233716b",
+  "status": "passed",
+  "api_cases": 15,
+  "runtime_cases": 14,
+  "reference_semantics_cases": 16,
+  "memory_cases": 12,
+  "repeated_matrix_cases": 6,
+  "independent_matrix_cases": 18,
+  "profiler_kernel_events": 1,
+  "independent_matrix_source_sha256": "3a7d5a76b774c5cfcbd8ec7fc843759a0556889b5ed91e2f398de1f21a3ce76b",
+  "performance_gain_measured": false
+}

@@ -32,7 +32,7 @@ the `musa` extra below installs no torch and will not repair that.
 ## 2. Fresh clone and install
 
 ```bash
-git clone --branch musa-port https://github.com/fqh220318/KernelWeaver_MUSA.git
+git clone --branch musa-port https://github.com/yijiaduan111/PK-MUSA.git
 cd KernelWeaver_MUSA
 python -m pip install -e ".[musa,test]"
 ```

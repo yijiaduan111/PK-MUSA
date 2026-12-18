@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+from dataclasses import asdict
 import hashlib
 import json
 import os
@@ -53,6 +54,9 @@ from .config import (
     workflow_choices,
 )
 from .core.loader import KernelBenchLoader, MusaTaskLoader
+from .deliberation.runner import MultiModelDeliberationRunner
+from .deliberation.schema import strategy_portfolio_to_dict
+from .phases import run_two_phase
 from .core.workflow import _evaluation_to_root_node, _new_stats, _record_failure, run_stark, run_workflow
 from .demo import build_demo_tasks
 from .evaluation import (
@@ -289,6 +293,23 @@ def _add_kb_musa_run_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--candidate-edit-mode", choices=("anchors", "full_source"), default="anchors",
         help="Candidate editing policy; full_source evaluates the entire model response unchanged.",
+    )
+    parser.add_argument(
+        "--experience-journal", default=None, metavar="PATH",
+        help="Enable the shared cross-task experience journal at PATH (outside the task output directory).",
+    )
+    parser.add_argument(
+        "--deliberation", action="store_true",
+        help="Run opt-in three-model strategy proposal and review before search.",
+    )
+    parser.add_argument(
+        "--deliberation-models",
+        default="gpt-6-astra,claude-opus-5,deepseek-v4-pro",
+        help="Three comma-separated model IDs on the configured OpenAI-compatible plan provider.",
+    )
+    parser.add_argument(
+        "--phase-two-split-attempts", type=int, default=None,
+        help="Reroot the remaining search budget on a correct phase-one candidate after this many attempts.",
     )
     parser.add_argument(
         "--kb-root",
@@ -616,6 +637,44 @@ def _build_provider(args: argparse.Namespace, run_name: str):
         code_provider=instances[routing["code_provider"]],
         debug_provider=instances[routing["debug_provider"]],
         search_provider=instances[routing["search_provider"]],
+    )
+
+
+def _build_musa_deliberation_runner(provider, model_spec: str) -> MultiModelDeliberationRunner:
+    """Create three task-level strategy models from the configured plan provider."""
+    source = getattr(provider, "plan_provider", provider)
+    if not isinstance(source, OpenAICompatibleProvider):
+        raise ValueError("deliberation requires an OpenAI-compatible plan provider")
+    models = [item.strip() for item in str(model_spec).split(",")]
+    if len(models) != 3 or any(not item for item in models) or len(set(models)) != 3:
+        raise ValueError("--deliberation-models requires exactly three distinct model IDs")
+    providers = {}
+    for model in models:
+        if model.lower().startswith("claude-") and os.environ.get("CLAUDE_BASE_URL"):
+            from .providers.claude_provider import ClaudeCompatibleConfig, ClaudeCompatibleProvider
+
+            providers[model] = ClaudeCompatibleProvider(ClaudeCompatibleConfig(
+                api_key=os.environ.get("CLAUDE_API_KEY") or source.config.api_key,
+                base_url=os.environ["CLAUDE_BASE_URL"].rstrip("/"),
+                model=model,
+                timeout_seconds=source.config.timeout_seconds,
+                max_tokens=source.config.max_tokens,
+                max_retries=source.config.max_retries,
+                retry_backoff_seconds=source.config.retry_backoff_seconds,
+            ))
+        else:
+            providers[model] = source.with_overrides(model=model)
+    retry_count = max(1, int(source.config.max_retries))
+    phase_timeout = (
+        max(1.0, float(source.config.timeout_seconds)) * retry_count
+        + float(source.config.retry_backoff_seconds) * retry_count * max(0, retry_count - 1) / 2
+        + 15.0
+    )
+    return MultiModelDeliberationRunner(
+        providers,
+        max_strategies=6,
+        strategies_per_model=2,
+        phase_timeout_seconds=phase_timeout,
     )
 
 
@@ -1011,6 +1070,16 @@ def _run_kb_musa(args: argparse.Namespace) -> int:
             ) from exc
 
     config = _build_config(args, run_name)
+    journal_path = getattr(args, "experience_journal", None)
+    if journal_path:
+        if candidate_code is not None or workflow != "stark":
+            raise SystemExit("run-kb-musa: --experience-journal requires a STARK LLM search")
+        journal = Path(journal_path).expanduser().resolve()
+        output = Path(args.output_dir).expanduser().resolve()
+        if journal == output or output in journal.parents:
+            raise SystemExit("run-kb-musa: experience journal must be outside the task output directory")
+        config.long_term_memory_enabled = True
+        config.long_term_memory_path = str(journal)
     if candidate_code is not None:
         config.max_attempts = 1
     elif max_attempts is not None:
@@ -1027,6 +1096,15 @@ def _run_kb_musa(args: argparse.Namespace) -> int:
     binding.task.candidate_edit_mode = getattr(args, "candidate_edit_mode", "anchors")
     evaluator = kb_musa_workflow.KbMusaEvaluator(binding)
     provider = None
+    portfolio = None
+    deliberation_events: list[dict[str, Any]] = []
+    phase_transition = None
+    phase1_result = None
+    split_attempts = getattr(args, "phase_two_split_attempts", None)
+    if candidate_code is not None and (getattr(args, "deliberation", False) or split_attempts is not None):
+        raise SystemExit("run-kb-musa: deliberation and phase-two require an LLM search, not --candidate")
+    if split_attempts is not None and not 1 <= int(split_attempts) < config.max_attempts:
+        raise SystemExit("run-kb-musa: --phase-two-split-attempts must be between 1 and max-attempts - 1")
     started_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
     wall_start = time.monotonic()
     try:
@@ -1037,13 +1115,31 @@ def _run_kb_musa(args: argparse.Namespace) -> int:
             )
         else:
             provider = _build_provider(args, run_name)
-            result = run_workflow(
-                binding.task,
-                config,
-                provider,
-                evaluator,
-                workflow,
-            )
+            if getattr(args, "deliberation", False):
+                try:
+                    deliberation = _build_musa_deliberation_runner(
+                        provider, getattr(args, "deliberation_models", "gpt-6-astra,claude-opus-5,deepseek-v4-pro")
+                    )
+                except ValueError as exc:
+                    raise SystemExit(f"run-kb-musa: {exc}") from exc
+                try:
+                    portfolio = deliberation.run(binding.task, config)
+                    binding.task.strategy_portfolio = portfolio
+                    deliberation_events = [asdict(event) for event in deliberation.last_events]
+                finally:
+                    deliberation.close()
+            if split_attempts is not None:
+                phases = run_two_phase(
+                    binding.task, config, provider, evaluator,
+                    workflow=workflow, split_attempts=int(split_attempts),
+                )
+                result = phases.result
+                phase1_result = phases.phase1_result
+                phase_transition = phases.transition
+            else:
+                result = run_workflow(
+                    binding.task, config, provider, evaluator, workflow
+                )
         finished_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
         wall_seconds = round(time.monotonic() - wall_start, 3)
         tokens = _token_summary(binding.output_root / "cost_http.jsonl")
@@ -1079,6 +1175,15 @@ def _run_kb_musa(args: argparse.Namespace) -> int:
             candidate_input=None if candidate_path is None else str(candidate_path),
             host=host,
         )
+        run_meta["deliberation"] = strategy_portfolio_to_dict(portfolio)
+        run_meta["deliberation_events"] = deliberation_events
+        run_meta["phase_transition"] = phase_transition
+        if phase1_result is not None and phase1_result is not result:
+            phase1_path = save_run(
+                phase1_result, binding.output_root / "phase1",
+                run_meta={"phase": "phase1", "phase_transition": phase_transition},
+            )
+            run_meta["phase1_run"] = str(phase1_path)
         run_path = save_run(result, binding.output_root, run_meta=run_meta)
     except (
         KbMusaJudgeError,

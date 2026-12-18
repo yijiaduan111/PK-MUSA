@@ -1,0 +1,94 @@
+{
+  "checked_at": "2026-12-13T14:53:47.255136+00:00",
+  "records": [
+    {
+      "id": "torch13-build",
+      "url": "https://raw.githubusercontent.com/MooreThreads/torch_musa/73c9f5ba21dc6a0dc0ed07ef027c804dc53644a9/torch_musa/utils/musa_extension.py",
+      "status": 200,
+      "expected_sha256": "10827ea4d421ca92b9b4ec5d45e71888fd6bfaad51060e091e7b1c08376465c6",
+      "actual_sha256": "10827ea4d421ca92b9b4ec5d45e71888fd6bfaad51060e091e7b1c08376465c6",
+      "matches": true
+    },
+    {
+      "id": "torch13-guard",
+      "url": "https://raw.githubusercontent.com/MooreThreads/torch_musa/73c9f5ba21dc6a0dc0ed07ef027c804dc53644a9/torch_musa/csrc/core/MUSAGuard.h",
+      "status": 200,
+      "expected_sha256": "ceb5d953710130ff1935a491277ac2c725dc37c0c146e57eec9db8648b6dd046",
+      "actual_sha256": "ceb5d953710130ff1935a491277ac2c725dc37c0c146e57eec9db8648b6dd046",
+      "matches": true
+    },
+    {
+      "id": "torch13-stream",
+      "url": "https://raw.githubusercontent.com/MooreThreads/torch_musa/73c9f5ba21dc6a0dc0ed07ef027c804dc53644a9/torch_musa/csrc/core/MUSAStream.h",
+      "status": 200,
+      "expected_sha256": "d27f7d1de8a68e2830050fd37cae69d22788a6dc981e9922f501d741abc37a51",
+      "actual_sha256": "d27f7d1de8a68e2830050fd37cae69d22788a6dc981e9922f501d741abc37a51",
+      "matches": true
+    },
+    {
+      "id": "torch13-utils",
+      "url": "https://raw.githubusercontent.com/MooreThreads/torch_musa/73c9f5ba21dc6a0dc0ed07ef027c804dc53644a9/torch_musa/utils/README.md",
+      "status": 200,
+      "expected_sha256": "2345e0bd5cb927fb598df0b78aff3f4f62464db3e09556f954bbeae06efc2b14",
+      "actual_sha256": "2345e0bd5cb927fb598df0b78aff3f4f62464db3e09556f954bbeae06efc2b14",
+      "matches": true
+    },
+    {
+      "id": "torch22-accumulate",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/aten/src/ATen/AccumulateType.h",
+      "status": 200,
+      "expected_sha256": "c695b62d636f8d05d0cfa2998ce055ea14c4382c523caf2a59c7899cbdd132d3",
+      "actual_sha256": "c695b62d636f8d05d0cfa2998ce055ea14c4382c523caf2a59c7899cbdd132d3",
+      "matches": true
+    },
+    {
+      "id": "torch22-broadcast",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/docs/source/notes/broadcasting.rst",
+      "status": 200,
+      "expected_sha256": "e9825eb3086962b6a65ccab1ed4adc6f15fafbc4f9567d9f0095a8ae64faddd2",
+      "actual_sha256": "e9825eb3086962b6a65ccab1ed4adc6f15fafbc4f9567d9f0095a8ae64faddd2",
+      "matches": true
+    },
+    {
+      "id": "torch22-dispatch",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/aten/src/ATen/Dispatch.h",
+      "status": 200,
+      "expected_sha256": "1729f778cdcfad86a6bffaa36ac83e5eb6afd1ed02b76dd98faebbdfe332b519",
+      "actual_sha256": "1729f778cdcfad86a6bffaa36ac83e5eb6afd1ed02b76dd98faebbdfe332b519",
+      "matches": true
+    },
+    {
+      "id": "torch22-numerics",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/docs/source/notes/numerical_accuracy.rst",
+      "status": 200,
+      "expected_sha256": "4ab241bf07e6a481dbcca0ea87ff45b3da7fb464888020c585ec64e708416c83",
+      "actual_sha256": "4ab241bf07e6a481dbcca0ea87ff45b3da7fb464888020c585ec64e708416c83",
+      "matches": true
+    },
+    {
+      "id": "torch22-opmath",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/aten/src/ATen/OpMathType.h",
+      "status": 200,
+      "expected_sha256": "2bb5414051c8396b08bc71947d9b141502a34a6c154bf8fb5c04155179ee48ee",
+      "actual_sha256": "2bb5414051c8396b08bc71947d9b141502a34a6c154bf8fb5c04155179ee48ee",
+      "matches": true
+    },
+    {
+      "id": "torch22-softmax",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/torch/nn/functional.py",
+      "status": 200,
+      "expected_sha256": "d6ffe10a874e60b477f8e9b82353fede70457e370e31fe54be37ba9169d8f954",
+      "actual_sha256": "d6ffe10a874e60b477f8e9b82353fede70457e370e31fe54be37ba9169d8f954",
+      "matches": true
+    },
+    {
+      "id": "torch22-views",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/docs/source/tensor_view.rst",
+      "status": 200,
+      "expected_sha256": "2ba65ea4a5e3cce8144c2557c4d9d0aa04c888e511ce9846e03cbdfe7df8bfeb",
+      "actual_sha256": "2ba65ea4a5e3cce8144c2557c4d9d0aa04c888e511ce9846e03cbdfe7df8bfeb",
+      "matches": true
+    }
+  ],
+  "all_match": true
+}

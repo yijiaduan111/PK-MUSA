@@ -1,0 +1,62 @@
+[
+  {
+    "id": "musa-cpp-dtype-dispatch",
+    "path": "wiki/contracts/cpp_dtype_dispatch.md",
+    "body_chars": 1027
+  },
+  {
+    "id": "musa-separate-compilation",
+    "path": "wiki/contracts/separate_compilation.md",
+    "body_chars": 999
+  },
+  {
+    "id": "musa-device-math",
+    "path": "wiki/contracts/device_math.md",
+    "body_chars": 1017
+  },
+  {
+    "id": "musa-broadcasting",
+    "path": "wiki/contracts/broadcasting.md",
+    "body_chars": 908
+  },
+  {
+    "id": "musa-strides-views",
+    "path": "wiki/contracts/strides_views.md",
+    "body_chars": 1018
+  },
+  {
+    "id": "musa-reduction-contract",
+    "path": "wiki/operators/reduction_contract.md",
+    "body_chars": 978
+  },
+  {
+    "id": "musa-softmax-numerics",
+    "path": "wiki/operators/softmax_numerics.md",
+    "body_chars": 874
+  },
+  {
+    "id": "musa-mublas-gemm",
+    "path": "wiki/operators/mublas_gemm.md",
+    "body_chars": 1030
+  },
+  {
+    "id": "musa-wmma-mp22",
+    "path": "wiki/operators/wmma_mp22.md",
+    "body_chars": 1153
+  },
+  {
+    "id": "musa-vector-load-tails",
+    "path": "wiki/operators/vector_load_tails.md",
+    "body_chars": 997
+  },
+  {
+    "id": "musa-occupancy-events",
+    "path": "wiki/hardware/occupancy_events.md",
+    "body_chars": 1097
+  },
+  {
+    "id": "musa-profiler-trace",
+    "path": "wiki/hardware/profiler_trace.md",
+    "body_chars": 997
+  }
+]

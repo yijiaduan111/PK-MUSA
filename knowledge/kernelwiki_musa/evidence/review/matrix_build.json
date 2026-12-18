@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/usr/local/musa/bin/mcc",
+    "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-review/review_matrix.mu",
+    "--offload-arch=mp_22",
+    "-O2",
+    "-lmusart",
+    "-lmublas",
+    "-o",
+    "/root/autodl-tmp/dyj-musa/KernelWeaver-MUSA/docs/research/musa-wiki-review/review_matrix"
+  ],
+  "returncode": 0,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 1.81040870398283
+}

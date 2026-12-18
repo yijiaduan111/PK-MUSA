@@ -1,0 +1,98 @@
+{
+  "script_sha256": "ea8ee3cd918af4cd526379a3a57b6a97c286af87a7f8207cc5f655ecac258ef2",
+  "torch": "2.2.0",
+  "torch_musa": "1.3.0+81caf0a",
+  "cases": [
+    {
+      "dtype": "torch.float32",
+      "numel": 0,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float32",
+      "numel": 1,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float32",
+      "numel": 33,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float32",
+      "numel": 257,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float32",
+      "numel": 513,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float16",
+      "numel": 0,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float16",
+      "numel": 1,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float16",
+      "numel": 33,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float16",
+      "numel": 257,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.float16",
+      "numel": 513,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "numel": 0,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "numel": 1,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "numel": 33,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "numel": 257,
+      "exact_match": true
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "numel": 513,
+      "exact_match": true
+    }
+  ],
+  "artifact": {
+    "module_name": "kernelbench_musa_481dcd7e0268ebece757",
+    "library_path": "/root/autodl-tmp/dyj-musa/cache/wiki-batch2-api/481dcd7e0268ebece757f2fab689bc7b3efcfce6990c1ea977fd0f9628effb58/lib/kernelbench_musa_481dcd7e0268ebece757.cpython-310-x86_64-linux-gnu.so",
+    "cache_key": "481dcd7e0268ebece757f2fab689bc7b3efcfce6990c1ea977fd0f9628effb58",
+    "log_path": "/root/autodl-tmp/dyj-musa/cache/wiki-batch2-api/481dcd7e0268ebece757f2fab689bc7b3efcfce6990c1ea977fd0f9628effb58/build.log",
+    "cached": true,
+    "runtime": {
+      "python": "3.10.8",
+      "torch": "2.2.0",
+      "torch_musa": "1.3.0+81caf0a",
+      "device_name": "MTT S4000",
+      "device_arch": "mp_22",
+      "mcc": "clang version 14.0.0 (git@sh-code.mthreads.com:sw/mtcc.git baf70da0ba9f1a95a844726d8b2c28a1365b886a)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/musa/bin"
+    }
+  },
+  "status": "passed"
+}

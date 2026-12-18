@@ -230,6 +230,9 @@ class ClaudeCompatibleProvider(OpenAICompatibleProvider):
             "max_tokens": self.config.max_tokens,
             "temperature": temperature,
         }
+        # Opus 5 rejects this deprecated field on the native Messages API.
+        if self.config.model.lower() == "claude-opus-5":
+            request_body.pop("temperature", None)
         return self._post_json(self._messages_endpoint(), request_body)
 
     def _messages_endpoint(self) -> str:

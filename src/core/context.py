@@ -64,7 +64,7 @@ def _memory_lesson(node) -> str | None:
     if node.latest_failure_stage == "correctness":
         return f"REPAIR: {strategy} compiled but was numerically wrong. Preserve the interface and recheck formulas, masks, reductions, and layout."
     if node.latest_failure_stage == "compile":
-        return f"REPAIR: {strategy} did not compile. Recheck C++/CUDA signatures, pybind exports, includes, and types."
+        return f"REPAIR: {strategy} did not compile. Recheck C++ and device-kernel signatures, pybind exports, includes, and types."
     return None
 
 

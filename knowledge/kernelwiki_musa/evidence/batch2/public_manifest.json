@@ -1,0 +1,38 @@
+[
+  {
+    "snapshot": "public/torch-broadcasting.rst",
+    "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/docs/source/notes/broadcasting.rst",
+    "status": 200,
+    "revision": "PyTorch v2.2.0",
+    "sha256": "e9825eb3086962b6a65ccab1ed4adc6f15fafbc4f9567d9f0095a8ae64faddd2",
+    "bytes": 4435,
+    "fetched_at": "2026-12-13T14:41:58.412491+00:00"
+  },
+  {
+    "snapshot": "public/torch-tensor-view.rst",
+    "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/docs/source/tensor_view.rst",
+    "status": 200,
+    "revision": "PyTorch v2.2.0",
+    "sha256": "2ba65ea4a5e3cce8144c2557c4d9d0aa04c888e511ce9846e03cbdfe7df8bfeb",
+    "bytes": 4096,
+    "fetched_at": "2026-12-13T14:41:58.618767+00:00"
+  },
+  {
+    "snapshot": "public/torch-numerical-accuracy.rst",
+    "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/docs/source/notes/numerical_accuracy.rst",
+    "status": 200,
+    "revision": "PyTorch v2.2.0",
+    "sha256": "4ab241bf07e6a481dbcca0ea87ff45b3da7fb464888020c585ec64e708416c83",
+    "bytes": 9807,
+    "fetched_at": "2026-12-13T14:41:58.640065+00:00"
+  },
+  {
+    "snapshot": "public/torch-nn-functional.py",
+    "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.2.0/torch/nn/functional.py",
+    "status": 200,
+    "revision": "PyTorch v2.2.0",
+    "sha256": "d6ffe10a874e60b477f8e9b82353fede70457e370e31fe54be37ba9169d8f954",
+    "bytes": 225620,
+    "fetched_at": "2026-12-13T14:41:59.125376+00:00"
+  }
+]

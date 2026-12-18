@@ -1339,5 +1339,178 @@ class SyntheticCliTests(unittest.TestCase):
         self.assertTrue((self.out / "best_code.py").is_file())
 
 
+class _FullSourceProvider:
+    name = "full-source-test-provider"
+
+    def __init__(self):
+        self.tasks = []
+        self.codes = []
+
+    def propose_plan(self, task, node, context):
+        from src.models import PlanProposal
+
+        self.tasks.append(task)
+        return PlanProposal(
+            strategy_name="whole-module-plan",
+            strategy_summary="Rewrite the complete candidate as needed.",
+            anchor_edits=[],
+            expected_gain="validated by the fake official judge",
+        )
+
+    def generate_code(self, task, node, proposal, context):
+        code = (
+            "class ModelNew:\n"
+            "    def forward(self, x):\n"
+            "        return x\n"
+        )
+        self.codes.append(code)
+        self.tasks.append(task)
+        return code
+
+    def debug_code(self, task, node, context):
+        self.tasks.append(task)
+        return "class ModelNew:\n    def forward(self, x):\n        return x\n"
+
+    def close(self):
+        return None
+
+
+class _ScriptedDeliberation:
+    def __init__(self):
+        from src.deliberation.schema import DeliberationStrategy, StrategyPortfolio
+
+        self.portfolio = StrategyPortfolio(enabled=True, providers=["model-a", "model-b", "model-c"], strategies=[
+            DeliberationStrategy(
+                strategy_id="strategy_01", intent="fuse", summary="Reduce temporary traffic.",
+                focus_areas=["device data movement"], source_models=["model-a", "model-b"],
+            )
+        ])
+        self.last_events = []
+
+    def run(self, task, config):
+        return self.portfolio
+
+    def close(self):
+        return None
+
+
+class FullSourceOrchestrationCliTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._temp = tempfile.TemporaryDirectory(prefix="kw_kbm_full_source_orchestration_")
+        self.addCleanup(self._temp.cleanup)
+        self.base = Path(self._temp.name)
+        self.env = _make_synthetic_env(self.base)
+        self.out = self.base / "out"
+        self.cache = self.base / "cache"
+
+    def test_shared_journal_reaches_second_phase_and_next_task(self):
+        class RecordingProvider(_FullSourceProvider):
+            def __init__(self):
+                super().__init__()
+                self.memories = []
+            def propose_plan(self, task, node, context):
+                self.memories.append(list(context.long_term))
+                return super().propose_plan(task, node, context)
+            def debug_code(self, task, node, context):
+                self.memories.append(list(context.long_term))
+                return super().debug_code(task, node, context)
+
+        journal = self.base / "memory" / "shared.json"
+        provider = RecordingProvider()
+        judge = _ScriptedJudge([_FAIL_COMPILE] + [_PASS] * 8)
+        with _active(*_patched_synthetic(self.env, judge, provider)):
+            code = main(_base_args(self.env, self.out, self.cache) + [
+                "--max-attempts", "4", "--phase-two-split-attempts", "2",
+                "--candidate-edit-mode", "full_source", "--experience-journal", str(journal),
+            ])
+        self.assertEqual(code, 0)
+        self.assertTrue(any(provider.memories), provider.memories)
+        self.assertTrue(all(t.allows_full_source for t in provider.tasks))
+        first_count = len(json.loads(journal.read_text())["entries"])
+        self.assertGreater(first_count, 0)
+        second = RecordingProvider()
+        with _active(*_patched_synthetic(self.env, _ScriptedJudge([_FAIL_COMPILE, _PASS]), second)):
+            code = main(_base_args(self.env, self.base / "out2", self.base / "cache2") + [
+                "--max-attempts", "1", "--candidate-edit-mode", "full_source",
+                "--experience-journal", str(journal),
+            ])
+        self.assertEqual(code, 0)
+        self.assertTrue(any(second.memories), second.memories)
+        self.assertGreater(len(json.loads(journal.read_text())["entries"]), first_count)
+
+    def test_experience_journal_rejects_task_output_path(self):
+        with _active(*_patched_synthetic(self.env, _ScriptedJudge([_PASS]), _FullSourceProvider())):
+            with self.assertRaisesRegex(SystemExit, "outside the task output"):
+                main(_base_args(self.env, self.out, self.cache) + [
+                    "--experience-journal", str(self.out / "journal.json"),
+                ])
+
+    def test_deliberation_portfolio_is_advisory_input_to_full_source_search(self):
+        provider = _FullSourceProvider()
+        judge = _ScriptedJudge([_PASS, _PASS])
+        deliberation = _ScriptedDeliberation()
+        patches = list(_patched_synthetic(self.env, judge, provider))
+        patches.append(mock.patch("src.cli._build_musa_deliberation_runner", return_value=deliberation))
+        with _active(*patches):
+            code = main(_base_args(self.env, self.out, self.cache) + [
+                "--max-attempts", "1", "--candidate-edit-mode", "full_source",
+                "--deliberation", "--deliberation-models", "model-a,model-b,model-c",
+            ])
+        self.assertEqual(code, 0)
+        self.assertTrue(provider.tasks)
+        self.assertTrue(all(task.allows_full_source for task in provider.tasks))
+        self.assertTrue(all(task.strategy_portfolio is deliberation.portfolio for task in provider.tasks))
+        self.assertEqual(judge.candidate_texts[-1], provider.codes[-1])
+        payload = json.loads((self.out / "run.json").read_text(encoding="utf-8"))
+        meta = payload["run_meta"]
+        self.assertEqual(meta["deliberation"]["providers"], ["model-a", "model-b", "model-c"])
+        self.assertEqual(meta["deliberation"]["strategies"][0]["focus_areas"], ["device data movement"])
+        self.assertEqual(meta["phase_transition"], None)
+
+    def test_phase_two_reroots_only_on_correct_full_source_candidate(self):
+        provider = _FullSourceProvider()
+        deliberation = _ScriptedDeliberation()
+        # The initial scaffold is deliberately not a validated seed; generated
+        # full-source candidates then pass and can become the phase-two root.
+        judge = _ScriptedJudge([_FAIL_COMPILE] + [_PASS] * 8)
+        patches = list(_patched_synthetic(self.env, judge, provider))
+        patches.append(mock.patch("src.cli._build_musa_deliberation_runner", return_value=deliberation))
+        with _active(*patches):
+            code = main(_base_args(self.env, self.out, self.cache) + [
+                "--max-attempts", "4", "--phase-two-split-attempts", "2",
+                "--candidate-edit-mode", "full_source", "--deliberation",
+                "--deliberation-models", "model-a,model-b,model-c",
+            ])
+        self.assertEqual(code, 0)
+        self.assertTrue(provider.tasks)
+        self.assertTrue(all(task.allows_full_source for task in provider.tasks))
+        self.assertTrue(all(task.strategy_portfolio is deliberation.portfolio for task in provider.tasks))
+        payload = json.loads((self.out / "run.json").read_text(encoding="utf-8"))
+        meta = payload["run_meta"]
+        self.assertEqual(meta["deliberation"]["strategies"][0]["focus_areas"], ["device data movement"])
+        self.assertEqual(meta["phase_transition"]["status"], "rerooted")
+        phase1 = json.loads((self.out / "phase1" / "run.json").read_text(encoding="utf-8"))
+        phase1_best_id = phase1["best_node_id"]
+        self.assertEqual(meta["phase_transition"]["phase2_root"]["source_node_id"], phase1_best_id)
+        self.assertEqual(meta["attempts"]["count"], len(judge.calls))
+        self.assertTrue((self.out / "phase1" / "run.json").is_file())
+        self.assertEqual(payload["nodes"]["root"]["code"], phase1["nodes"][phase1_best_id]["code"])
+
+    def test_phase_two_reports_remaining_budget_when_phase_one_finds_no_correct_candidate(self):
+        provider = _FullSourceProvider()
+        judge = _ScriptedJudge([_FAIL_COMPILE] * 8)
+        patches = list(_patched_synthetic(self.env, judge, provider))
+        with _active(*patches):
+            code = main(_base_args(self.env, self.out, self.cache) + [
+                "--max-attempts", "4", "--phase-two-split-attempts", "2",
+                "--candidate-edit-mode", "full_source",
+            ])
+        self.assertEqual(code, 0)
+        payload = json.loads((self.out / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual(payload["run_meta"]["phase_transition"]["status"], "restarted_no_validated_seed")
+        self.assertEqual(payload["run_meta"]["phase_transition"]["unused_attempts"], 0)
+        self.assertTrue((self.out / "phase1" / "run.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

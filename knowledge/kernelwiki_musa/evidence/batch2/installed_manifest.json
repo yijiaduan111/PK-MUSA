@@ -1,0 +1,158 @@
+[
+  {
+    "path": "/usr/local/musa/include/math_constants.h",
+    "snapshot": "installed/sdk/include/math_constants.h",
+    "sha256": "95eadc9a7dc4368b1a76b2a4171d86063fb32bd68dc50103486caa40d4cde137",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/math_functions.h",
+    "snapshot": "installed/sdk/include/math_functions.h",
+    "sha256": "7722e7122e57d83a1e8a020d440b29f9dfc8a445414bc0c74699a97a8715d5c6",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/musa_runtime.h",
+    "snapshot": "installed/sdk/include/musa_runtime.h",
+    "sha256": "66238a4275644af4b4af4a45b5fce7e920a731730428b56d950e1c89e0ba9a43",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/musa_runtime_api.h",
+    "snapshot": "installed/sdk/include/musa_runtime_api.h",
+    "sha256": "18527b04df31d70708b7d445c81138a679f30c6e30cb1abb5007596f8ec7d0b0",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/mma.h",
+    "snapshot": "installed/sdk/include/mma.h",
+    "sha256": "22a9ee896d476578f89fdf8338236cc3445a12cb41d95bf2544e368da020a3f4",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/crt/mma.h",
+    "snapshot": "installed/sdk/include/crt/mma.h",
+    "sha256": "70d253c8eb409d67ab7595128c84dc5654db2528599089aa43c99ac27ce37721",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/sqmma.h",
+    "snapshot": "installed/sdk/include/sqmma.h",
+    "sha256": "e4361199a6c0aa9b09d012990d3e15aa6f37278635760b7ac438a2b5f22f66c2",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/crt/sqmma.h",
+    "snapshot": "installed/sdk/include/crt/sqmma.h",
+    "sha256": "ff43d601bada3e34f720f5e1e322b3e80df1d04b25d4b6ad9e71c30f7837c318",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/mublas.h",
+    "snapshot": "installed/sdk/include/mublas.h",
+    "sha256": "a95b2e68c16769c4db71b3fd92b5987063eb5c62c923c8f0876101ed4da42d6a",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/internal/mublas-functions.h",
+    "snapshot": "installed/sdk/include/internal/mublas-functions.h",
+    "sha256": "5237e5279ee17bec81be549f3718f45ca3690db88020ce90e6f3781f2529a4a8",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/internal/mublas-auxiliary.h",
+    "snapshot": "installed/sdk/include/internal/mublas-auxiliary.h",
+    "sha256": "a2822fe08f0e4d622d1ee33eefd1b807f5a0251382be0d93ec0f6ae00eeae39e",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/internal/mublas-types.h",
+    "snapshot": "installed/sdk/include/internal/mublas-types.h",
+    "sha256": "2c36f1c90ca2cd4c10eb3f06733432d72f0fa43229d6fd2366806006f7a4601f",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/internal/mublas-version.h",
+    "snapshot": "installed/sdk/include/internal/mublas-version.h",
+    "sha256": "76738a2b33814dec611ad24c2fd900009083b4e9175c0e3fc7fe99e54938f966",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/musa_occupancy.h",
+    "snapshot": "installed/sdk/include/musa_occupancy.h",
+    "sha256": "50c172ad96b2f25f997aa888a33c873bbece3969c13dbe2c2046543f107dac90",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/include/musa_profiler_api.h",
+    "snapshot": "installed/sdk/include/musa_profiler_api.h",
+    "sha256": "ffe8730b4f58a2b18f0a06a82fb21c9b1fac58084a3acb50b08484427a00687e",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/usr/local/musa/version.json",
+    "snapshot": "installed/sdk/version.json",
+    "sha256": "bb491f89ee8690bba4b22175f0f1bcb83c638de329c9177002bfd55469c9b0c5",
+    "version": "MUSA SDK 3.1.0"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/ATen/AccumulateType.h",
+    "snapshot": "installed/torch/include/ATen/AccumulateType.h",
+    "sha256": "c695b62d636f8d05d0cfa2998ce055ea14c4382c523caf2a59c7899cbdd132d3",
+    "version": "PyTorch 2.2.0"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/ATen/OpMathType.h",
+    "snapshot": "installed/torch/include/ATen/OpMathType.h",
+    "sha256": "2bb5414051c8396b08bc71947d9b141502a34a6c154bf8fb5c04155179ee48ee",
+    "version": "PyTorch 2.2.0"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/ATen/Dispatch.h",
+    "snapshot": "installed/torch/include/ATen/Dispatch.h",
+    "sha256": "1729f778cdcfad86a6bffaa36ac83e5eb6afd1ed02b76dd98faebbdfe332b519",
+    "version": "PyTorch 2.2.0"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/c10/core/DeviceType.h",
+    "snapshot": "installed/torch/include/c10/core/DeviceType.h",
+    "sha256": "b3ed4ab4a5fa2efea7c344c2453372571eaeba961aa64a67e6387577977e4d07",
+    "version": "PyTorch 2.2.0"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch/include/c10/util/Half.h",
+    "snapshot": "installed/torch/include/c10/util/Half.h",
+    "sha256": "2d70bfb5c941c88a05fd8d4dbcc58c17b0a69082126708820e831737aa086cae",
+    "version": "PyTorch 2.2.0"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/csrc/core/MUSAStream.h",
+    "snapshot": "installed/torch_musa/csrc/core/MUSAStream.h",
+    "sha256": "d27f7d1de8a68e2830050fd37cae69d22788a6dc981e9922f501d741abc37a51",
+    "version": "torch_musa 1.3.0+81caf0a"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/csrc/core/MUSAGuard.h",
+    "snapshot": "installed/torch_musa/csrc/core/MUSAGuard.h",
+    "sha256": "ceb5d953710130ff1935a491277ac2c725dc37c0c146e57eec9db8648b6dd046",
+    "version": "torch_musa 1.3.0+81caf0a"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/csrc/aten/musa/MUSAContext.h",
+    "snapshot": "installed/torch_musa/csrc/aten/musa/MUSAContext.h",
+    "sha256": "c681a22718185a3b8a474e22f677620134a48e8caa8020c080b8979d146358a3",
+    "version": "torch_musa 1.3.0+81caf0a"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/profiler/__init__.py",
+    "snapshot": "installed/torch_musa/profiler/__init__.py",
+    "sha256": "c14630df1cf959e637f59d7953d008b2b358f4b865028e924e557b6651cac1d3",
+    "version": "torch_musa 1.3.0+81caf0a"
+  },
+  {
+    "path": "/root/miniconda3/envs/musa-phase25-musa/lib/python3.10/site-packages/torch_musa/profiler/profiler.py",
+    "snapshot": "installed/torch_musa/profiler/profiler.py",
+    "sha256": "359c4da0b32928c00c0d1d8b6b9296619ca7519079bbaae915bfb252d3e2dc02",
+    "version": "torch_musa 1.3.0+81caf0a"
+  }
+]
