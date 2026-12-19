@@ -23,6 +23,7 @@ dist/
 /external/
 *.log
 *.ncu-rep
+*.mcu-rep
 *.nsys-rep
 *.tar.gz
 *.zip

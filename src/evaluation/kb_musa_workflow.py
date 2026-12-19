@@ -837,6 +837,13 @@ class KbMusaEvaluator:
             return None
         return _sha256_file(path)
 
+    def profile_candidate(self, task, config, node, stats: dict) -> dict:
+        """Collect optional MCU evidence without changing official scores."""
+        from .musa_profile import profile_candidate
+
+        self._validate_task(task)
+        return profile_candidate(self.binding, self._attempts, node, config, stats)
+
     def evaluate(
         self,
         task: TaskSpec,

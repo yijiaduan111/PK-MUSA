@@ -364,6 +364,12 @@ def run_stark(task: TaskSpec, config: StarkConfig, provider, evaluator) -> RunRe
     selection_exclusions: list[dict[str, str]] = []
     performance_feedback: dict = {}
     profile_attempted = False
+    # A phase-two root has just passed the evaluator again. Profile its actual
+    # build before planning so feedback is available even with only two attempts.
+    root = tree.get_node(tree.root_id)
+    if config.profile_feedback_enabled and task.backend == "musa" and root.correct:
+        performance_feedback = profile_live_candidate(task, config, root, stats, evaluator)
+        profile_attempted = bool(performance_feedback)
     workflow_guidance = _evidence_workflow_guidance(task, config.evidence_workflow_enabled)
     stats["evidence_workflow_enabled"] = bool(workflow_guidance)
     stats["operator_memory_evidence"] = [item["id"] for item in operator_memory_evidence]
@@ -485,11 +491,12 @@ def run_stark(task: TaskSpec, config: StarkConfig, provider, evaluator) -> RunRe
         tree.refresh_pruned_nodes(config)
         _record_failure(stats, evaluation)
         if (config.profile_feedback_enabled and not profile_attempted
-                and task.backend == "cuda" and child.correct
+                and task.backend in {"cuda", "musa"} and child.correct
                 and attempt_index < config.max_attempts
-                and child.speedup is not None and child.speedup >= 0.7):
-            profile_attempted = True
-            performance_feedback = profile_live_candidate(task, config, child, stats)
+                and (task.backend == "musa" or
+                     (child.speedup is not None and child.speedup >= 0.7))):
+            performance_feedback = profile_live_candidate(task, config, child, stats, evaluator)
+            profile_attempted = task.backend == "cuda" or bool(performance_feedback)
 
         if config.verbose:
             print(

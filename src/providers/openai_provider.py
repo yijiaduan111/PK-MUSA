@@ -233,8 +233,8 @@ class OpenAICompatibleProvider(AgentProvider):
                 )
         if context.performance_feedback:
             prompt += (
-                "\nHardware feedback is one sampled launch of an earlier validated candidate, "
-                "not a claim about all shapes or this current code. Use its observed pressure "
+                "\nHardware feedback describes the explicitly reported sampling scope of an earlier "
+                "validated candidate. It does not establish behavior for other shapes or current code. Use its observed pressure "
                 "to propose a concrete algorithm or data-movement improvement only when relevant; "
                 "do not default to changing launch threads. For a single-pass elementwise kernel "
                 "that already reads each input once and writes each output once, shared memory "

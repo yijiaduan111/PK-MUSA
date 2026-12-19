@@ -16,7 +16,18 @@ from ..models import RunResult
 from ..utils import normalized_code_hash
 
 
-def profile_live_candidate(task, config, node, stats: dict) -> dict:
+def profile_live_candidate(task, config, node, stats: dict, evaluator=None) -> dict:
+    if task.backend == "musa":
+        adapter = getattr(evaluator, "profile_candidate", None)
+        if adapter is None:
+            stats["profile_feedback_status"] = "musa_profiler_not_configured"
+            return {}
+        try:
+            return adapter(task, config, node, stats)
+        except Exception as exc:
+            # Optional instrumentation must not invalidate a judged candidate.
+            stats["profile_feedback_status"] = type(exc).__name__
+            return {}
     from ..experiment.profile_saved_kernel import _profile
 
     if not task.source_root:
